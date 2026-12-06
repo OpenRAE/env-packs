@@ -218,7 +218,7 @@ jobs:
         run: python tools/check_docs_publication_boundary.py docs/public/_build/html
 
       - name: Install pinned writing tools
-        uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: 2026.10.2
           install_args: --locked
@@ -330,7 +330,7 @@ jobs:
             "${number}" "${head_ref}" >> "${GITHUB_OUTPUT}"
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v7
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v7
         with:
           args: ${{ steps.target.outputs.args }}
         env:
