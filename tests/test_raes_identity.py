@@ -127,7 +127,7 @@ class PackageIdentityTests(unittest.TestCase):
         )
 
     def test_raes_is_the_single_upstream_floor(self) -> None:
-        # One minimum version; generated locks retain exact CI pins (ADR 0043).
+        # Check upstream identity; test_package_metadata checks the version range.
         dependencies = _project()["dependencies"]
         specs = [
             dependency.replace(" ", "")
@@ -135,7 +135,6 @@ class PackageIdentityTests(unittest.TestCase):
             if re.match(r"raes(?![\w-])", dependency.strip())
         ]
         self.assertEqual(len(specs), 1)
-        self.assertRegex(specs[0], r"\Araes>=\d+(\.\d+)+\Z")
         self.assertFalse(
             any(
                 dependency.startswith(
