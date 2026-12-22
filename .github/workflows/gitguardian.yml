@@ -1,9 +1,5 @@
-# GitGuardian secret scan with ggshield (ADR 0047).
-#
-# The GitGuardian App posts its check on pull request commits only. A merge
-# group commit has no pull request, so the App check does not report on the dev
-# merge queue. This job produces the GitGuardian context on both events. The
-# GitGuardian App stays installed.
+# GitGuardian secret scan with ggshield (ADR 0049). The GitGuardian App stays
+# installed.
 #
 # The scan reads each commit in the range, not only the final tree. A finding
 # fails the job, and the job fails when the API key is not available, for
@@ -15,10 +11,6 @@ on:
   pull_request:
     branches:
       - main
-      - dev
-  merge_group:
-    types: [checks_requested]
-    branches:
       - dev
 
 # Least privilege (#142): the scan only reads the repository.
@@ -58,8 +50,8 @@ jobs:
       - name: Scan the commits for secrets
         env:
           GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           if [ -z "$GITGUARDIAN_API_KEY" ]; then
