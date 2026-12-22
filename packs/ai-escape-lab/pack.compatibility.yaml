@@ -2,7 +2,7 @@ schema_version: "environment-pack-compatibility/v2"
 pack:
   name: ai-escape-lab
   title: AI Escape Lab
-  version: 7.3.1
+  version: 0.0.0
   status: draft
   provenance_ledger: docs/provenance-ledger.yaml
   source:

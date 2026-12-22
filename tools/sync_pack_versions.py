@@ -1,7 +1,8 @@
 """Write the package version into every pack and refresh its digests.
 
-Release Please bumps ``[project].version`` in ``pyproject.toml``. Every pack
-under ``packs/`` carries that version (ADR 0045) in ``pack.yaml``,
+Source packs under ``packs/`` carry the placeholder version ``0.0.0``. The
+release workflow runs this tool on its checkout before the package build, so
+every published pack carries ``[project].version`` (ADR 0048) in ``pack.yaml``,
 ``pack.compatibility.yaml``, its associated-artifact ``manifest_version``, and
 each pack-local exact-artifact reference in its SDL. Those files are
 checksummed, so after the version scalars change this tool reruns
