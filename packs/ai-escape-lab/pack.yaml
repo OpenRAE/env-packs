@@ -1,6 +1,6 @@
 name: ai-escape-lab
 title: AI Escape Lab
-version: 7.3.0
+version: 7.3.1
 status: draft
 description: >-
   An agent-assisted container escape CTF in which a participant starts inside
