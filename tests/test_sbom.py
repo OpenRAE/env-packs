@@ -38,6 +38,50 @@ def _generate(components) -> dict:
 
 
 class GenerationTests(unittest.TestCase):
+    def test_named_component_keeps_its_reference(self):
+        entry = _generate([_component(name="Product")])["components"][0]
+        self.assertEqual(entry["name"], "Product")
+        self.assertIn({"name": "raes:component-ref", "value": "registry.example/app"},
+                      entry["properties"])
+        self.assertNotIn("purl", entry)
+
+    def test_npm_component_has_a_purl(self):
+        ref = "pkg:npm/%40scope/demo@1.2.3"
+        entry = _generate([_component(name="@scope/demo", ref=ref)])["components"][0]
+        self.assertEqual(entry.get("purl"), ref)
+        self.assertIn({"name": "raes:component-ref", "value": ref}, entry["properties"])
+
+    def test_sbom_license_encoding(self):
+        for value in ("MIT", "GPL-2.0-only OR Apache-2.0", "LicenseRef-Commercial"):
+            entry = _generate([_component(license=value)])["components"][0]
+            self.assertEqual(entry["licenses"], [{"expression": value}])
+        props = {p["name"]: p["value"] for p in _generate([_component()])["components"][0]["properties"]}
+        self.assertEqual(props["raes:license-permissive"], "true")
+        self.assertEqual(_generate([])["metadata"]["properties"],
+                         [{"name": "raes:license-list", "value": "blue-oak-council/16"}])
+
+    def test_legacy_kit_license_is_noassertion(self):
+        entry = _generate([_component(license=None, authority="kit")])["components"][0]
+        self.assertEqual(entry["licenses"], [{"license": {"name": "NOASSERTION"}}])
+        self.assertNotIn("raes:license-permissive", {p["name"] for p in entry["properties"]})
+
+    def test_pack_free_text_license_is_preserved_as_noassertion(self):
+        entry = _generate([_component(license="a historical free text grant")])["components"][0]
+        self.assertEqual(entry["licenses"], [{"license": {"name": "NOASSERTION"}}])
+        self.assertIn({"name": "raes:component-license-declared", "value": "a historical free text grant"}, entry["properties"])
+
+    def test_sbom_license_evidence_and_source(self):
+        entry = _generate([_component(name="Product", license="LicenseRef-Commercial",
+            license_evidence="LICENSE.txt", license_text="Synthetic grant.",
+            source_url="https://example.org/v1", upstream_sbom="upstream")])["components"][0]
+        self.assertEqual(entry["name"], "Product")
+        self.assertEqual(entry["evidence"]["licenses"], [{"license": {
+            "name": "LicenseRef-Commercial", "text": {"content": "Synthetic grant.", "contentType": "text/plain"}}}])
+        self.assertIn({"type": "distribution", "url": "https://example.org/v1", "comment": "source"}, entry["externalReferences"])
+        self.assertIn({"type": "bom", "url": "raes-associated-artifact:upstream"}, entry["externalReferences"])
+        entry = _generate([_component(license_evidence="https://example.org/v1/LICENSE")])["components"][0]
+        self.assertIn({"type": "license", "url": "https://example.org/v1/LICENSE"}, entry["externalReferences"])
+
     def test_document_has_cyclonedx_shape(self) -> None:
         doc = _generate([_component()])
         self.assertEqual(doc["bomFormat"], "CycloneDX")
@@ -68,7 +112,7 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(entry["scope"], "required")
         self.assertEqual(entry["version"], "1.2.3")
         self.assertEqual(entry["hashes"], [{"alg": "SHA-256", "content": "b" * 64}])
-        self.assertEqual(entry["licenses"], [{"license": {"name": "Apache-2.0"}}])
+        self.assertEqual(entry["licenses"], [{"expression": "Apache-2.0"}])
 
     def test_external_component_is_optional_and_hashless(self) -> None:
         entry = _generate([

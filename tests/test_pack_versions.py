@@ -58,6 +58,25 @@ class PackVersionTests(unittest.TestCase):
                         self.assertRegex(line, r"^\s*version: 99\.0\.0$")
             self.assertFalse(sync.sync_pack(pack, "99.0.0"))
 
+    def test_declarations_do_not_copy_a_version_that_the_sync_tool_owns(self) -> None:
+        for pack in _PACKS:
+            manifest = json.loads((pack / "associated-artifacts.json").read_text(encoding="utf-8"))
+            (sdl_path,) = sorted((pack / "sdl").glob("*.sdl.yaml"))
+            content = yaml.safe_load(sdl_path.read_text(encoding="utf-8")).get("content") or {}
+            owned = set()
+            for item in content.values():
+                source = item.get("source") if isinstance(item, dict) else None
+                if not isinstance(source, dict):
+                    continue
+                exact = (source.get("artifact_requirement") or {}).get("exact_artifact") or {}
+                if exact.get("artifact_id") in manifest["artifacts"]:
+                    owned.add(source["name"])
+            supply = yaml.safe_load((pack / "publication-supply.yaml").read_text(encoding="utf-8"))
+            for row in supply["component_boundary"]:
+                if row["ref"] in owned:
+                    with self.subTest(pack=pack.name, ref=row["ref"]):
+                        self.assertNotIn("version", row)
+
     def test_scalar_replacement_keeps_quoting_and_rejects_a_missing_path(self) -> None:
         text = "a:\n  version: '1.0.0'  # pinned\nb: 2\n"
         self.assertEqual(

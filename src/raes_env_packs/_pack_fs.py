@@ -7,8 +7,10 @@ on string normalization followed by race-prone pathname reads.
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import stat
+import tarfile
 import unicodedata
 from collections.abc import Iterator
 
@@ -21,6 +23,43 @@ _BINARY = getattr(os, "O_BINARY", 0)
 
 class PackFilesystemError(ValueError):
     """A pack cannot be read through the safe filesystem boundary."""
+
+
+@dataclasses.dataclass(frozen=True)
+class ArchiveLimits:
+    """Shared bounds for distribution and in-memory archive inspection."""
+
+    max_members: int = 8192
+    max_member_bytes: int = 256 * 1024 * 1024
+    max_total_bytes: int = 1024 * 1024 * 1024
+
+
+def archive_members(
+    tar: tarfile.TarFile, *, limits: ArchiveLimits | None = None,
+    error_type: type[ValueError] = PackFilesystemError,
+) -> Iterator[tarfile.TarInfo]:
+    """Yield regular members only after checking paths, types, and budgets."""
+
+    active = limits or ArchiveLimits()
+    seen: set[str] = set()
+    total = 0
+    for count, member in enumerate(tar, 1):
+        if count > active.max_members:
+            _fail(error_type, "archive exceeds the member-count limit")
+        if not (member.isfile() or member.isdir()):
+            _fail(error_type, "archive contains a link or unsupported member")
+        name = member.name.rstrip("/") if member.isdir() else member.name
+        rel = "." if member.isdir() and name == "." else normalize_relpath(name, error_type=error_type)
+        if member.size < 0 or member.size > active.max_member_bytes:
+            _fail(error_type, "archive member exceeds the size limit")
+        total += member.size
+        if total > active.max_total_bytes:
+            _fail(error_type, "archive expands beyond the total-size limit")
+        if member.isfile():
+            if rel in seen:
+                _fail(error_type, "archive contains a duplicate member")
+            seen.add(rel)
+            yield member
 
 
 class DescriptorFlags(object):
@@ -362,6 +401,8 @@ def read_member_bytes(
 
 
 __all__ = [
+    "ArchiveLimits",
+    "archive_members",
     "DescriptorFlags",
     "PackFilesystemError",
     "inventory",

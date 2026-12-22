@@ -39,12 +39,11 @@ The `sdl/` directory holds the authored environment as one or more
 
 The validator parses **every** `sdl/*.sdl.yaml` through the installed `raes`
 release, with full semantic validation. A pack that ships no start-state document,
-or any document RAES rejects, fails. SDL is validated *through RAES* — this
+or any document RAES rejects, fails. The validator checks SDL *through RAES* — this
 project restates none of the SDL schema.
 
-RAES resolves SDL modules and records them in its lockfile, `raes.lock.json`. A
-pack's resolver cache lives under `sdl/.raes/module-cache/` and is excluded from
-the pack's content identity.
+RAES resolves SDL modules and records them in its lockfile, `raes.lock.json`. A pack's resolver cache lives under `sdl/.raes/module-cache/`.
+The pack's content identity excludes it.
 
 Because SDL is the scenario specification, the smallest valid start state is
 small:
@@ -62,8 +61,8 @@ Every pack ships `docs/provenance-ledger.yaml`, referenced from `pack.yaml`. It 
 the machine-readable record of a pack's content origins:
 
 - **`sources`** — every upstream corpus, tool, dataset, or original design the
-  pack draws on, each with a license and how it was used.
-- **`artifacts`** — the pack's files, classified by how they may be distributed.
+  pack draws on, each with a license and a usage record.
+- **`artifacts`** — the pack's files and their distribution classes.
 - **`content_safety`** — attestations that the pack carries no real malware,
   live targets, credentials, or sensitive data. All must be true.
 - **`review`** — the licensing, attribution, sensitive-data, and offensive-tooling
@@ -85,14 +84,13 @@ concerns, not pack layers.
 
 ## Content identity
 
-A pack can opt into a content identity so a consumer can prove which exact bytes
-an identity covers. The pack points at a RAES associated-artifact manifest from
-`pack.yaml`; RAES owns the identity model, and this package resolves the pack's
-files and hands the bytes to RAES to bind.
+A pack can opt into a content identity.
+This lets a consumer prove which exact bytes an identity covers. `pack.yaml` points at a RAES associated-artifact manifest.
+RAES owns the identity model.
+This package resolves the pack's files and gives RAES the bytes to bind.
 
-Set identity, scenario meaning, and trust are separate claims: proving which
-bytes a pack is does not prove the scenario's semantics, nor that the pack is
-authentic or safe to run. See [validating a pack](validating.md) for the API.
+Set identity, scenario meaning, and trust are separate claims.
+Byte identity does not prove scenario semantics, authenticity, or safety. See [validating a pack](validating.md) for the API.
 
 ## Experiments
 
@@ -166,16 +164,82 @@ builds a boundary-split release tree, leak-scans the participant tier, and emits
 validated publication profile. Run `raes-pack-release check --all` in a catalog
 you control.
 
-This repository's selected first-party packs live under `packs/` and are gated
-explicitly with `raes-pack-validate --packs-root packs` and
+This repository's selected first-party packs live under `packs/`.
+Check them explicitly with `raes-pack-validate --packs-root packs` and
 `raes-pack-release check --packs-root packs`. The explicit root prevents the
 legacy external-catalog default (`environments/`) from hiding hosted packs.
 
 To *publish* a release — content identity, a CycloneDX SBOM, and provenance a
 consumer can verify before install — run `raes-pack-release build --publish` and
 follow [distribute and verify](distribution.md). Publishing requires the pack to
-opt into [content identity](#content-identity); the SBOM is generated from the
-pack's component boundary and bound to that identity.
+opt into [content identity](#content-identity); the tool generates the SBOM from the pack's component boundary and binds it to that identity.
+
+## Component license declarations
+
+Point `pack.yaml` at the component declaration file:
+
+```yaml
+publication_supply: publication-supply.yaml
+```
+
+In that file, add pack components to `component_boundary`.
+Include products that the pack ships, pins, installs, runs, or imports.
+Use `name` for the product and `version` for the release examined for its license.
+Set `license` to an SPDX license expression.
+Use `NOASSERTION` when the license is unknown.
+
+Set `license_evidence` to an HTTPS license URL or a bundled file path relative to the pack root.
+Use evidence from the examined release or source revision.
+Set `source_url` to the matching HTTPS source URL when source is available.
+URLs must contain no credentials.
+
+For a license outside the SPDX list, use a `LicenseRef-` identifier and bundle the license text.
+Set `license_evidence` to that text file.
+Include the declaration and bundled text in the pack's associated-artifact manifest when the pack uses content identity.
+
+The Redis row in `packs/techvault/publication-supply.yaml` provides this example.
+This excerpt keeps the component identity and license fields:
+
+```yaml
+schema_version: environment-pack-publication-supply/v1
+component_boundary:
+  - id: component-8-redis
+    scope: external
+    kind: executable
+    authority: author-declared-external
+    ref: Redis
+    name: Redis
+    version: 7.4.12
+    license: (LicenseRef-RSALv2 OR SSPL-1.0) AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT
+    license_evidence: licenses/RSALv2-redis-7.4.12-LICENSE.txt
+    source_url: https://github.com/redis/redis/tree/7.4.12
+    description: Cache for MISP.
+```
+
+A declaration covers the named product, not a complete container or virtual machine image.
+Image redistribution needs the SBOM of the selected image.
+
+The boundary includes every selected kit component, including `unresolved` and `external` rows.
+It also includes locked RAES modules, exact SDL artifacts, bundled npm lock entries, and pack additions.
+
+A pack row can complete a missing, invalid, or `NOASSERTION` license.
+It cannot replace a valid SPDX expression other than `NOASSERTION`.
+Two different valid expressions or a conflicting digest fail publication.
+The license, evidence, and bundled text come from the same row.
+For equal expressions, an authored row can supply the license data when the derived row has no evidence.
+
+An authored unknown license preserves derived free text.
+Authored rows with the same `ref` and different names remain separate components.
+A repeated authored `ref` with the same or no name fails publication.
+A new `shipped` or `pinned` row needs a digest unless it matches a derived component by `ref`.
+Those scopes cannot use `author-declared-external` authority.
+
+The tool calculates the permissive category from the pinned Blue Oak Council License List, version 16.
+Authors never supply this category.
+The package accepts `NOASSERTION` and keeps compatibility with older declarations.
+The first-party content check rejects missing, invalid, and unknown licenses, and requires evidence.
+Correct copyleft and proprietary declarations pass the first-party content check.
+See [the pack SBOM](distribution.md#read-component-licenses) for consumer fields and review limits.
 
 ## Catalog projection
 
@@ -186,10 +250,7 @@ the facts above; it adds no new pack fields and no scenario semantics.
 
 ## The boundary
 
-Owning the format is not owning a scenario authored in it, and not realizing that
-scenario at runtime. The [ownership boundary](ownership-boundary.md) sets out the
-four owners — RAES, this repository, the downstream scenario owner, and the
-runtime — and what each may not decide for the others.
+Format ownership does not confer ownership of a scenario or its runtime realization. The [ownership boundary](ownership-boundary.md) defines the limits for RAES, this repository, the downstream scenario owner, and the runtime.
 
 ## The normative sources
 

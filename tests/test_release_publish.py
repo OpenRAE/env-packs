@@ -11,6 +11,7 @@ import yaml
 
 from raes_env_packs import release, release_provenance
 from raes_env_packs import sbom as sbom_module
+from tests.test_component_boundary import _techvault_with_associated_component
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
@@ -20,6 +21,19 @@ with open(os.path.join(_TECHVAULT, "pack.yaml"), encoding="utf-8") as _pack_meta
 
 
 class LocalProjectionTests(unittest.TestCase):
+    def test_third_party_noassertion_pack_builds_release(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = _techvault_with_associated_component(tmp, "techvault-publication-supply")
+            out = os.path.join(tmp, "release")
+            metadata, failures = release.build_release(pack, out, publish=True)
+            self.assertEqual(failures, [])
+            with open(os.path.join(out, f"techvault-{_PACK_VERSION}",
+                                   f"techvault-{_PACK_VERSION}.cdx.json")) as handle:
+                document = json.load(handle)
+            component = next(c for c in document["components"] if c["bom-ref"] == "assoc-c1")
+            self.assertEqual(component["licenses"], [{"license": {"name": "NOASSERTION"}}])
+            self.assertIn("sbom", metadata["evidence"])
+
     def test_local_projection_carries_v2_but_no_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as out:
             metadata, failures = release.build_release(_TECHVAULT, out)
@@ -66,19 +80,27 @@ class PublishedReleaseTests(unittest.TestCase):
             self.metadata["evidence"]["sbom"]["digest"],
         )
 
-    def test_sbom_covers_portable_content_without_backend_images(self) -> None:
+    def test_sbom_covers_portable_content_and_only_declared_images(self) -> None:
         with open(os.path.join(self.release_root, f"techvault-{_PACK_VERSION}.cdx.json")) as fh:
             doc = json.load(fh)
         self.assertEqual(doc["bomFormat"], "CycloneDX")
         containers = [c for c in doc["components"] if c["type"] == "container"]
-        self.assertEqual(containers, [])
+        # Only author-declared images appear; no backend realization image leaks in.
+        with open(os.path.join(_TECHVAULT, "publication-supply.yaml"), encoding="utf-8") as fh:
+            rows = yaml.safe_load(fh)["component_boundary"]
+        declared_images = {row["name"] for row in rows if row["kind"] == "container-image"}
+        self.assertTrue(declared_images)
+        self.assertEqual({c["name"] for c in containers}, declared_images)
         refs = {component["bom-ref"] for component in doc["components"]}
         with open(os.path.join(_TECHVAULT, "sdl", "techvault.sdl.yaml"), encoding="utf-8") as fh:
             content = yaml.safe_load(fh)["content"]
-        self.assertEqual(
-            refs,
-            {f"artifact-{item['source']['name']}" for item in content.values() if "source" in item},
-        )
+        self.assertTrue(
+            {f"artifact-{item['source']['name']}" for item in content.values() if "source" in item}
+            <= refs)
+        npm = [c for c in doc["components"] if c["bom-ref"].startswith("npm-")]
+        self.assertGreater(len(npm), 300)
+        self.assertEqual(len(refs), len(doc["components"]))
+        self.assertTrue(all("licenses" in c for c in npm))
         self.assertIn("artifact-techvault-red-mcp-sources", refs)
         self.assertIn("artifact-techvault-blue-mcp-sources", refs)
         # The metadata component is bound to the release subject.

@@ -331,6 +331,39 @@ class WorkflowPipPinningTests(unittest.TestCase):
                             )
 
 
+class DistributionLockTests(unittest.TestCase):
+    def test_distribution_refuses_unlocked_or_extra_wheels(self):
+        import hashlib
+        import tempfile
+        from tests.test_license_policy import write_wheel
+        from tools.check_licenses import locked_wheels
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            wheels = root / "wheels"
+            wheels.mkdir()
+            wheel = write_wheel(wheels)
+            lock = root / "runtime.txt"
+            lock.write_text("dependency==1.0 --hash=sha256:" + hashlib.sha256(wheel.read_bytes()).hexdigest())
+            self.assertEqual(len(locked_wheels(wheels, lock)), 1)
+            write_wheel(wheels, "extra")
+            with self.assertRaises(ValueError):
+                locked_wheels(wheels, lock)
+
+    def test_distribution_refuses_foreign_platform_wheel(self):
+        import hashlib
+        import tempfile
+        from tests.test_license_policy import write_wheel
+        from tools.check_licenses import locked_wheels
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            wheel = write_wheel(root)
+            wheel = wheel.rename(root / "dependency-1.0-cp314-cp314-win_amd64.whl")
+            lock = root / "runtime.txt"
+            lock.write_text("dependency==1.0 --hash=sha256:" + hashlib.sha256(wheel.read_bytes()).hexdigest())
+            with self.assertRaises(ValueError):
+                locked_wheels(root, lock)
+
+
 class LockFileIntegrityTests(unittest.TestCase):
     """The committed locks must be fully hashed and mutually consistent."""
 

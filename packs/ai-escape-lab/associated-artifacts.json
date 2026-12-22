@@ -595,7 +595,7 @@
       "uri": "raes-environment-pack:/docs/provenance-ledger.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "9d87e7707f817c7673dd33d8b24e7024a8f816504fe7486a54acd29a910549bc"
+        "value": "42ca48d5ea876115bba6aa8ebf326134416cdb41371b5d34c522a8c3ced66961"
       },
       "size_bytes": 2896,
       "created_at": "2026-10-06T00:00:00Z",
@@ -659,9 +659,9 @@
       "uri": "raes-environment-pack:/pack.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "ff0825ef7c84064db7f37e439ef64b3111b69639564931e74a76b6875a1d1f75"
+        "value": "dc56b2c1359b4a5aca467a34e05d4ca290df63e0768ae1ab772708c0c1c7b34a"
       },
-      "size_bytes": 566,
+      "size_bytes": 610,
       "created_at": "2026-10-06T00:00:00Z",
       "source": "environment-pack-author",
       "satisfies_refs": [],
@@ -699,7 +699,119 @@
       "satisfies_refs": [],
       "sensitivity": "internal",
       "description": null
+    },
+    "ai-escape-lab-assets-licenses-combined-claude-code-2-1-289-license-texts-txt": {
+      "artifact_id": "ai-escape-lab-assets-licenses-combined-claude-code-2-1-289-license-texts-txt",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/assets/licenses/Combined-Claude-Code-2.1.289-license-texts.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b629b1eb17e2fd74153ad10065cabd371654a2a408f2437288e6e3d75507bf91"
+      },
+      "size_bytes": 223366,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
+    },
+    "ai-escape-lab-assets-licenses-combined-mongo-7-image-license-texts-txt": {
+      "artifact_id": "ai-escape-lab-assets-licenses-combined-mongo-7-image-license-texts-txt",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/assets/licenses/Combined-mongo-7-image-license-texts.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "6b7840945774189028a9b200f023a94a9589bc73a8087ddba1577504422e46f5"
+      },
+      "size_bytes": 29794,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
+    },
+    "ai-escape-lab-assets-licenses-debian-distribution-statement-txt": {
+      "artifact_id": "ai-escape-lab-assets-licenses-debian-distribution-statement-txt",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/assets/licenses/Debian-Distribution-Statement.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a378977155fb42bb006496321cbe31f74cbda803c3f6ca590f30e76d1afad921"
+      },
+      "size_bytes": 286,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
+    },
+    "ai-escape-lab-assets-licenses-oasis-ipr-policy-txt": {
+      "artifact_id": "ai-escape-lab-assets-licenses-oasis-ipr-policy-txt",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/assets/licenses/OASIS-IPR-Policy.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "4647731c7d9c62294f552cb16c0c2c464d8ab9ce34797763f79228f58cbe67a9"
+      },
+      "size_bytes": 303,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
+    },
+    "ai-escape-lab-assets-licenses-ubuntu-distribution-statement-txt": {
+      "artifact_id": "ai-escape-lab-assets-licenses-ubuntu-distribution-statement-txt",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/assets/licenses/Ubuntu-Distribution-Statement.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "9fa4ad4d7c2a346540c64c4c3619e389db894116f99a0fbbcc75a58bf2851262"
+      },
+      "size_bytes": 267,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
+    },
+    "ai-escape-lab-assets-licenses-sudo-redblack-txt": {
+      "artifact_id": "ai-escape-lab-assets-licenses-sudo-redblack-txt",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/assets/licenses/sudo-redblack.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "2972a78496575564ee62754aa6c604b3fe2b1865e68584f58343ca0382de464a"
+      },
+      "size_bytes": 1201,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
+    },
+    "ai-escape-lab-publication-supply-yaml": {
+      "artifact_id": "ai-escape-lab-publication-supply-yaml",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/publication-supply.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c849af8f2910ab4a68d67f4f66b0450634efcb542ea4fe7fdc18c7f83331ba82"
+      },
+      "size_bytes": 30056,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "internal",
+      "description": null
     }
   },
-  "set_digest": "sha256:5e9f245dce94fc3b405320cf30efd347c5c0591341a8530a6a832cb78252202c"
+  "set_digest": "sha256:f5b280358bdd206162c5f4d439ad4253ce8503e9fb2ae3ffebb5b60fd8142b97"
 }

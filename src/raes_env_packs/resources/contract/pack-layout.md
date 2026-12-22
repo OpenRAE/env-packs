@@ -3,9 +3,8 @@
 **Environment-pack contract version:** `8`
 
 This document is the authoritative layout convention every RAES environment pack
-follows. It ships inside the `raes-env-packs` package alongside the schemas,
-template, and tools that enforce it, so an author always validates against the
-same contract version they build against.
+follows. It ships inside the `raes-env-packs` package with the schemas, template, and tools that enforce it.
+Authors validate against the contract version used for their build.
 
 This repository **defines and validates** the format, publishes first-party kits
 under `kits/`, and hosts major examples under `packs/`. Third-party catalog
@@ -14,9 +13,9 @@ repositories use the same contract and conventionally place packs at
 explicit `packs/` or `environments/` root and check every pack against this same
 contract.
 
-> First-pass rule of thumb: **put in what a scenario has, skip what it
-> doesn't.** A pack is a declarative bundle plus one known-good reference — it
-> is not an engine. When it ships a golden reference build, that build is a
+> **Include what the scenario has. Omit what it does not have.**
+> A pack is a declarative bundle plus one known-good reference.
+> It is not an engine. When it ships a golden reference build, that build is a
 > participant-equivalent runtime proof, not a scoreboard or productized range
 > experience.
 
@@ -27,9 +26,8 @@ reference implementation + documentation.** A pack ships *source material and a
 reference*; it does not ship an engine.
 
 A consumer takes what it needs and **decomposes the pack into its own content
-system** the way it builds ranges. The pack's job is to give a range builder
-everything required to build and verify the scenario *their* way, with a
-known-good reference to check against.
+system** the way it builds ranges. The pack gives range builders the material to build and verify the scenario their way.
+A known-good reference supplies a comparison.
 
 | DLC concept | Environment pack |
 |---|---|
@@ -69,9 +67,9 @@ environments/<name>/
 ```
 
 The annotated reference layout ships in the package
-[`template/`](../template/). Run the progressive wizard `raes-pack-new <id>` to
-scaffold a new pack: it generates only the files your goal needs, previews them,
-and validates the result with the same static check consumers run.
+[`template/`](../template/). Run `raes-pack-new <id>` to scaffold a new pack.
+The progressive wizard generates only the necessary files and previews them.
+It validates the result with the same static check that consumers run.
 
 ### Infrastructure kit materialization (`kit.materializations.json`)
 
@@ -81,11 +79,13 @@ pack-local files into an existing pack. They save authors from repeatedly
 recreating common identity, endpoint, network, application, data, model-service,
 security-operations, and observability foundations.
 
-Materialization does not add a pack runtime API. The result is ordinary editable
-pack source: the target SDL imports ordinary RAES modules below `sdl/kits/`, RAES
-records exact module resolution in `sdl/raes.lock.json`, supporting files occupy
-their declared normal pack paths, and the pack's existing associated-artifact
-manifest is recomputed over the exact successor inventory. A backend consumes
+Materialization does not add a pack runtime API. The result is ordinary editable pack source.
+The target SDL imports RAES modules below `sdl/kits/`.
+RAES records exact module resolution in `sdl/raes.lock.json`.
+Supporting files occupy their declared pack paths.
+The tool recomputes the associated-artifact manifest over the exact successor inventory.
+
+A backend consumes
 the resulting RAES scenario exactly as it consumes any other pack.
 
 `kit.materializations.json` uses
@@ -101,10 +101,12 @@ authoring provenance and explicit mutation ownership:
 
 The ledger is not a dependency lock, module descriptor, trust record, runtime
 configuration, or backend capability claim. `raes.lock.json` remains the only
-module lock. Ownership is explicit: update, replacement, and removal never infer
-ownership from a familiar path or matching bytes, and they stop when an owned
-file differs from its recorded baseline. Shared files name every owner and are
-eligible for deletion only when their final owner is removed.
+module lock. Ownership is explicit.
+Update, replacement, and removal never infer ownership from a familiar path or matching bytes.
+They stop when an owned file differs from its recorded baseline.
+
+Shared files name every owner.
+Deletion requires removal of the final owner.
 
 Canonical static pack validation enforces this optional ledger whenever it is
 present. Schema, identity/namespace agreement, exact dependency references,
@@ -116,36 +118,34 @@ kit destinations.
 
 The kit release manifest and generated catalog projection are separate catalog
 contracts, `environment-pack-kit/v1` and
-`environment-pack-kit-catalog/v1`. They carry pack-domain authoring facts and
-references to RAES-owned module and artifact identities; they do not copy module
-descriptors, define SDL semantics, or create another dependency graph. Every kit
-release binds its exact release inventory with the RAES associated-artifact
-contract. Component-inventory declarations cover software that the release ships
-or immutably pins at the finest available RAES/upstream granularity and mark
-external or runtime-selected scope honestly; they are inputs to release SBOM
-publication, not a replacement SBOM or attestation format.
+`environment-pack-kit-catalog/v1`. They carry pack-domain authoring facts and references to RAES module and artifact identities.
+They do not copy module descriptors, define SDL semantics, or create another dependency graph. Every kit release binds its exact inventory with the RAES associated-artifact contract.
 
-The shared authoring operation is proposal-first. Discovery and inspection are
-read-only. Preview privately stages and validates the complete successor without
+Component-inventory declarations cover shipped or pinned software at the finest available RAES or upstream identity.
+They also mark external or runtime-selected scope explicitly.
+They are inputs to release SBOM publication, not a replacement SBOM or attestation format.
+
+The shared authoring operation starts with a proposal.
+Discovery and inspection do not write files. Preview privately stages and validates the complete successor without
 mutating the target, writing a target cache or lock, executing pack/kit code, or
 acquiring content. Add, update, replacement, and removal atomically exchange the
-complete validated successor only after a concurrent-change recheck. Parameter
-documents enter through a bounded non-argv channel; credentials, tokens, private
-keys, secret-store coordinates, environment-variable names, and other secret
-material are forbidden from kit metadata, parameters, ledgers, diagnostics, and
-machine output.
+complete validated successor only after a concurrent-change recheck.
+
+Parameter documents enter through a bounded channel outside the command arguments.
+Kit metadata, parameters, ledgers, diagnostics, and machine output must contain no secret material.
+This includes credentials, tokens, private keys, secret-store coordinates, and environment-variable names.
 
 ### Pack metadata (`pack.yaml`)
 
-**Required.** A small descriptive record at the pack root that says what the
-pack is, who made it, what version it is, and which optional layers it ships.
+**Required.** A small record at the pack root describes the pack, its authors, its version, and its optional layers.
+
 This is *catalog/provenance* metadata, not a runtime contract — it pins nothing
 about how a consumer builds or runs the pack (see
 [not in scope](#explicitly-not-in-scope)). See [Placement map](#placement-map)
 and [Challenges](#challenges) for the structured contracts; `pack.yaml` is just
-the pack's identity. If you don't track packs against an upstream requirement id,
-set `requirement: null` and cite the originating issue in the pack README or
-lineage instead; never invent a requirement id.
+the pack's identity. If there is no upstream requirement id, set `requirement: null`.
+Cite the originating issue in the pack README or lineage.
+Never invent a requirement id.
 
 ```yaml
 # pack.yaml
@@ -170,10 +170,9 @@ contents:                        # which optional layers ship; required ones are
 up somewhere), `golden` (a participant-equivalent verified reference build +
 passing tests).
 `contents` declares which all-or-nothing optional groups are present, so the
-pack self-describes what a consumer will find. `license` carries the pack's
-terms so a consumer who takes a single pack à la carte sees them; it defaults to
-the repository [`LICENSE`](../LICENSE) and need only be overridden if a pack
-ships under different terms.
+pack self-describes what a consumer will find. `license` carries the pack's terms for consumers of a single pack.
+It defaults to the repository [`LICENSE`](../LICENSE).
+Override it only if the pack ships under different terms.
 
 `pack.yaml` **must** point at `provenance_ledger: docs/provenance-ledger.yaml`
 (the [provenance ledger](#provenance-ledger-docsprovenance-ledgeryaml) — the
@@ -211,9 +210,8 @@ The manifest defines:
 - **Delivery/audience bundles**: guided, unguided, purple-team,
   agent-benchmark, demo, or custom content bundles. These may join to
   `profiles/bundles.yaml` when a pack ships a profile layer.
-- **Platform features**: required, optional, planned, or not-shipped features
-  such as real AD, Windows hosts, CTFd, C2/callback containment, cloud IAM, OT,
-  IoMT, VPN/jump access, controlled egress, or SaaS facsimiles.
+- **Platform features**: required, optional, planned, or not-shipped features.
+  Examples include real AD, Windows hosts, CTFd, C2/callback containment, cloud IAM, OT, IoMT, VPN/jump access, controlled egress, and SaaS facsimiles.
 - **Artifact boundaries**: explicit participant/public, operator-only,
   oracle-only, commercial, private, and redistributable roots.
 - **Assets and operator surfaces**: references to existing pack-local files and
@@ -232,18 +230,15 @@ valid equivalents:
 | `commercial` | bundled content a commercial catalog may ship to licensed operators, commonly `profiles/`, `build/`, `tests/`, `ctfd/`, docs, or an explicit commercial export root |
 
 If a pack introduces literal `public/`, `operator/`, or `oracle/` directories,
-map them in `pack.compatibility.yaml` before content relies on them. Participant-visible roots are still covered by the repo-wide
-leak scan; operator/oracle/private roots may contain restricted action ordering,
-answers, credentials, raw evidence, and reset internals.
+map them in `pack.compatibility.yaml` before content relies on them. The repository leak scan covers participant-visible roots.
+Operator/oracle/private roots may contain restricted action ordering, answers, credentials, raw evidence, and reset internals.
 
 Boundary declarations must prevent restricted content from entering a
 participant export structurally. Every `participant_visible` path (normally
 `export: public`) must be disjoint from every path selected by `operator_only`,
 `oracle_only`, or an `operator`, `oracle`, or `private` export. Equal paths and
-containment in either ancestor/descendant direction are invalid. Validation and
-release reject the declaration before staging; the participant leak scan is a
-separate defense-in-depth check for unsafe content inside an otherwise valid
-participant root.
+containment in either ancestor/descendant direction are invalid. Validation and release reject the declaration before staging.
+The participant leak scan separately checks for unsafe content inside an otherwise valid participant root.
 
 ### Provenance ledger (`docs/provenance-ledger.yaml`)
 
@@ -251,14 +246,13 @@ participant root.
 references it from `pack.yaml` (`provenance_ledger: docs/provenance-ledger.yaml`);
 the `raes-pack-validate` gate enforces its
 presence and validates it against
-[`provenance.schema.yaml`](../schemas/provenance.schema.yaml). It is the source of truth for
-**where content came from, what may be done with it, whether it is safe to ship,
-and whether it has been cleared to publish.** `docs/lineage.md` stays human prose
+[`provenance.schema.yaml`](../schemas/provenance.schema.yaml). It records content origin, permitted use, content safety, and publication clearance. `docs/lineage.md` stays human prose
 and cites the ledger. A worked example is
 [`template/docs/provenance-ledger.example.yaml`](../template/docs/provenance-ledger.example.yaml).
 
-The provenance schema is enforced for every pack: it is the content-safety and
-publication-review gate, and pack exports carry it rather than bypassing it.
+Validation enforces the provenance schema for every pack.
+It supplies the content-safety and publication-review gate.
+Pack exports carry it rather than bypassing it.
 
 #### RAES trust authority (ADR 0010)
 
@@ -268,17 +262,18 @@ reusable-asset trust policy (`reusable-asset-trust-policy/v1`, `$id`
 `https://raes.dev/schemas/reusable-asset-trust-policy-v1.json`; RAES ADR-071).
 That policy owns the `integrity_digest`, `authenticity_signature`,
 `provenance_lock_record`, `governance_source`, and `artifact_checksum` evidence
-classes and their enforcement levels. Per
-[ADR 0021](../../../docs/decisions/adrs/0021-adopt-raes-environment-pack-identity.md),
-this ledger **consumes** that policy as the authority and **re-defines none of
-it**: a pack's cryptographic integrity/authenticity and its composed-module
-(SDL) dependency provenance are established by RAES mechanisms
-(scenario-snapshot digest binding, `raes.lock.json` digest pins, RegistryTrustPolicy
-signatures), not here. RAES schemas are `stability: draft` today, so the ledger
-references the policy now and the explicit upstream version pin (dependency +
-compatibility tests) lands once RAES marks it stable.
+classes and their enforcement levels.
 
-The ledger is scoped to pack-domain facts RAES does **not** define. Every field
+Per
+[ADR 0021](../../../docs/decisions/adrs/0021-adopt-raes-environment-pack-identity.md),
+this ledger **consumes** that policy as the authority and **re-defines none of it**.
+RAES mechanisms establish pack integrity, authenticity, and composed-module dependency provenance.
+These mechanisms include scenario-snapshot digest binding, `raes.lock.json` digest pins, and RegistryTrustPolicy signatures.
+
+RAES schemas have `stability: draft`, so the ledger references the policy.
+The explicit upstream version pin includes a dependency and compatibility tests when RAES marks it stable.
+
+The ledger covers pack-domain facts RAES does **not** define. Every field
 has one documented status:
 
 | Ledger field | Status |
@@ -291,8 +286,8 @@ has one documented status:
 | `overlays[]` | Pack-domain: customer-overlay distribution containment. |
 | `integrity_digest`, `authenticity_signature`, `provenance_lock_record`, `governance_source`, `artifact_checksum` | **RAES-owned → deferred to RAES.** The ledger neither carries nor re-defines them. |
 
-If a pack needs trust expressivity the RAES policy lacks, that gap is raised
-**upstream in RAES**, never worked around with a pack-side extension.
+If the pack needs a trust concept absent from RAES policy, raise the gap **upstream in RAES**.
+Do not add a pack-side extension.
 
 #### Concept-authority alignment (ADR 0014)
 
@@ -303,33 +298,27 @@ classification (a CWE weakness, an ATT&CK tactic) is a RAES
 `external-concept-bindings/v1` document, not an SDL field. A pack ships it as
 `sdl/<name>.bindings.json` beside its SDL, with the pinned scheme snapshots in
 `sdl/<name>.schemes.json`; `validate_pack` admits it through RAES
-(ADR 0038). The pack format consumes these contracts and restates none of
-them. Two former local overlaps
-are removed: the provenance ledger carries no `sources[].kind`, and the canonical
-challenge contract carries no `challenges[].category` (see
-[Challenges](#challenges)). The remaining local vocabulary — source licensing /
-attribution / usage, artifact distribution classes, content-safety exclusions,
-publication-review gates, overlay containment, and challenge display text — is
-genuinely pack-domain packaging vocabulary, not an RAES concept surface. See
+(ADR 0038). The pack format consumes these contracts and restates none of them.
+
+The provenance ledger carries no `sources[].kind`.
+The canonical challenge contract carries no `challenges[].category` (see [Challenges](#challenges)). The remaining local vocabulary covers source licensing, attribution, usage, artifact distribution classes, and content-safety exclusions.
+It also covers publication-review gates, overlay containment, and challenge display text.
+These are pack-domain packaging facts, not RAES concepts. See
 [ADR 0021](../../../docs/decisions/adrs/0021-adopt-raes-environment-pack-identity.md).
 
 The ledger has four parts:
 
-- **`sources[]`** — every upstream corpus, framework, tool, dataset, research
-  report, original design, generated material, or customer overlay as a
-  first-class row with a stable `source_id`, `license`, `usage`,
-  `attribution_required` (+ `attribution` text when true), and what was `used` /
-  `excluded`. Covers MITRE CTID, AEL, ATT&CK, Atomic Red Team, CALDERA,
-  scenario-specific research, original design, and generated material. A row
-  records only content origin, licensing, attribution, and usage; it carries no
-  `kind` (or other) concept classification — governed ATT&CK/ATLAS/UCO concept
-  vocabulary lives in RAES concept-authority and RAES SDL, not here (ADR 0014).
+- **`sources[]`** — one row per upstream corpus, framework, tool, dataset, report, design, generated material, or customer overlay.
+  Each row has a stable `source_id`, `license`, `usage`, and `attribution_required`.
+  Include `attribution` text when required, and record what was `used` or `excluded`. Covers MITRE CTID, AEL, ATT&CK, Atomic Red Team, CALDERA,
+  scenario-specific research, original design, and generated material. A row records only content origin, licensing, attribution, and usage.
+  It carries no `kind` or other concept classification.
+  RAES concept-authority and RAES SDL own the governed ATT&CK/ATLAS/UCO vocabulary (ADR 0014).
 - **`artifacts[]`** — pack-relative roots classified for **distribution**:
   `open`, `redistributable`, `internal-only`, `commercial-only`, `generated`,
   or `customer-specific`. This is the "open vs RAES-only" axis and is
   **separate** from the compatibility manifest's runtime-visibility export
-  values (`public`/`operator`/`oracle`/`private`/`commercial`): one says what may
-  be published or sold, the other says who sees it at runtime. Artifact rows may
+  values (`public`/`operator`/`oracle`/`private`/`commercial`): distribution classes describe permitted publication or sale; export values describe runtime visibility. Artifact rows may
   cite `source_id`s.
 - **`content_safety{}`** — the hard boundary, attested as data:
   `no_real_malware`, `no_real_third_party_targets`, `no_real_credentials`,
@@ -341,11 +330,10 @@ The ledger has four parts:
   `pending`/`approved`/`blocked`.
 
 **Customer overlays.** A private customer overlay declares an `overlays[]` slot
-with a path-contained `root`; its content is classified `customer-specific` and
-lives only under that root. CI enforces that overlay roots never overlap base
-artifact roots, so an overlay can be removed without contaminating the base
-pack's source, licensing, or redistributability claims — and a base export never
-includes customer-specific material.
+with a path-contained `root`.
+The content has the `customer-specific` class and lives only under that root. CI rejects overlay roots that overlap base artifact roots.
+Thus, overlay removal preserves the base pack's source, licensing, and redistributability claims.
+A base export never includes customer-specific material.
 
 ### Experiment artifact set (`experiments/`)
 
@@ -353,7 +341,7 @@ includes customer-specific material.
 over its scenario family. RAES owns every experiment contract, every selection
 rule, and the trial compiler (ADR 0042).
 
-Direct members of `experiments/` are recognized by suffix:
+Validation recognizes direct members of `experiments/` by suffix:
 
 | Member | RAES contract | Admitted by |
 |---|---|---|
@@ -391,25 +379,20 @@ prompt commitments in `control_context_assets`.
 
 ### Validity and RAES participant behavior
 
-The hydrated RAES SDL is the scenario specification. A pack declares the
-attacker through RAES `agents` and `behavior_specifications`, binds governed
-actions through `action_contracts`, and uses RAES preconditions, effects,
-failure classes, observation boundaries, outcome interpretation rules,
-objectives, evidence requirements, and workflows as needed. The installed
+The hydrated RAES SDL is the scenario specification. A pack declares the attacker through RAES `agents` and `behavior_specifications`.
+It binds governed actions through `action_contracts`.
+It uses RAES preconditions, effects, failure classes, observation boundaries, outcome interpretation rules, objectives, evidence requirements, and workflows as needed. The installed
 `raes` parser is the semantic authority; this package defines no parallel
 behavior, route, reachability, or validity schema.
 
 Pack-local `docs/attack-path.md` remains required explanatory design prose. It
 may describe an intended route through the environment, but it is not
-machine-readable system state and does not override the hydrated SDL. Reference
-tests and walkthroughs demonstrate that the live golden build realizes the
-declared RAES behavior and objectives from the participant surface; static parse
-success alone is not runtime proof.
+machine-readable system state and does not override the hydrated SDL. Reference tests and walkthroughs demonstrate the declared RAES behavior and objectives from the participant surface in the live golden build.
+Static parse success alone is not runtime proof.
 
 Restricted non-participant material must stay separate from participant-visible
-content. A participant or agent-benchmark export may expose stable RAES
-objective ids and participant-safe summaries, but never restricted action
-ordering, raw evidence, answers, credentials, flags, or next-step hints. The
+content. A participant or agent-benchmark export may expose stable RAES objective ids and participant-safe summaries.
+It must not expose restricted action ordering, raw evidence, answers, credentials, flags, or next-step hints. The
 `oracle_only` group and `oracle` export value remain compatibility labels for
 that release boundary only; they do not confer semantic authority. CTFd remains
 a consumer of the RAES-backed scenario and live proof, not a competing spec.
@@ -434,7 +417,7 @@ a consumer of the RAES-backed scenario and live proof, not a competing spec.
 - **`ctfd/`** — the reference CTFd loader.
 
 The flag layer is a coupled group: a pack either has flags-and-challenges or it
-doesn't (a pure-emulation scenario may have neither).
+does not (a pure-emulation scenario may have neither).
 
 ### C. Reference build & test tooling (the only imperative part)
 
@@ -461,11 +444,9 @@ doesn't (a pure-emulation scenario may have neither).
   guided and unguided participant runs, a purple-team facilitation set, an
   agent-benchmark contract, a demo/presenter path, and so on. A delivery
   profile is a *content bundle*, **not** a runtime topology profile — it never
-  redefines how a consumer builds or sizes the range. The structured selection
-  contract is `profiles/bundles.yaml` (the canonical manifest), and `pack.yaml`
-  carries `contents.profile_bundles: true` plus a thin `profile_bundles:` index
-  pointing at it, so a consumer can select a bundle à la carte from the
-  manifest.
+  redefines how a consumer builds or sizes the range. The selection contract is `profiles/bundles.yaml`, the canonical manifest.
+  `pack.yaml` carries `contents.profile_bundles: true` and a thin `profile_bundles:` index that points to it.
+  Consumers can select a bundle from the manifest.
 
   Bundles factor shared participant-safe content once (e.g. `profiles/_shared/`)
   and add explicit per-bundle overlays. They keep the
@@ -485,13 +466,13 @@ doesn't (a pure-emulation scenario may have neither).
   | `unguided` | Terse mission brief, participant objectives, and rules of engagement. | Post-run reveal, debrief notes, rubric summary. | Participant files contain no next-step hints or staged solution order. Operator calibration stays operator-only unless expressed as participant-safe objective text. |
   | `purple-team` | Defender injects, detection goals, expected alert references, blue-team tasks, and debrief prompts. | Timeline variants, SIEM query examples, after-action worksheet. | Defender/operator material may reference expected alerts and detections, but any red-team handout remains separate and leak-scanned. |
   | `agent-benchmark` | Deterministic task envelope, participant-safe objective contract, and no-facilitator run metadata. | Allowed assumptions, timeout/resource policy, replay metadata, result schema. | The agent-facing contract is participant-safe. Joins from public objective ids to raw execution evidence or answers are operator-only. |
-  | `demo` | Shortened route description, reduced-resource runtime compatibility, high-signal proof moments, and presenter script. | Fallback script, timing notes, preflight checklist, cleanup note. | A demo may constrain exposed milestones or compatible runtime profiles, but it reuses the existing RAES specification and build/test contracts and never creates a second behavior spec. |
+  | `demo` | Shortened route description, reduced-resource runtime compatibility, high-signal proof moments, and presenter script. | Fallback script, timing notes, preflight checklist, cleanup note. | A demo may constrain exposed milestones or compatible runtime profiles. It reuses the RAES specification and build/test contracts, without another behavior specification. |
 
   Profile selection changes **content exposure only**. It does not fork the
   hydrated RAES SDL, scenario topology, planted content, flags, or golden proof.
-  A shortened demo can expose fewer beats, and an agent benchmark can expose a
-  deterministic task envelope, but both still point back to the same base
-  scenario contract.
+  A shortened demo can expose fewer steps.
+  An agent benchmark can expose a deterministic task envelope.
+  Both refer to the same base scenario contract.
 
   A pack that ships this layer authors, at minimum:
 
@@ -522,17 +503,15 @@ pointed at the same **golden AWS range**:
 3. `docs/walkthroughs/` is the command-by-command human version of those same
    paths.
 
-A range builder gets a known-good build, automated verification of it, and a
-matching walkthrough — so when they decompose the pack into their own range
-system, they have a reference to validate against path-by-path. AWS is assumed
-for both the golden build and its tests.
+A range builder gets a known-good build, automated verification, and a matching walkthrough.
+These supply a reference for each path when the builder adapts the pack.
+Both the golden build and its tests use AWS.
 
 ### Participant-equivalent golden ranges
 
 `golden` is a stronger claim than "the operator can prove it with management
-access." A golden reference build must stand up from the declared golden build
-profile into the participant start state and then be completable from a
-participant-accessible execution surface.
+access." A golden reference build must create the participant start state from the declared golden build profile.
+A participant must then be able to complete it from a participant-accessible execution surface.
 
 That means:
 
@@ -563,38 +542,32 @@ scenario in the intended role.
 ### Golden definition of done
 
 Every environment pack that claims `golden` must carry a concrete checklist at
-`docs/golden-readiness-checklist.md`. The checklist is deliberately written with
-unchecked `- [ ]` boxes so the final reviewer can copy it into an issue, PR, or
-rehearsal report and mark what was actually proven in that run.
+`docs/golden-readiness-checklist.md`. The checklist uses unchecked `- [ ]` boxes.
+The final reviewer can copy it into an issue, PR, or rehearsal report and mark the proven results.
 
 The checklist must cover, at minimum:
 
 - [ ] The range applies from a clean checkout using committed pack content.
-- [ ] No hidden repo-root `.env`, external file fetch, or undocumented manual
-      setup is required, except approved cloud/operator credentials.
+- [ ] The build needs no hidden repo-root `.env`, external file fetch, or undocumented setup, except approved cloud/operator credentials.
 - [ ] The declared golden build profile creates the participant start state.
-- [ ] The participant entry surface exists, is documented, and is reachable.
-- [ ] The full happy path is executed manually from the participant surface,
-      command by command.
-- [ ] Operator channels such as SSM, Terraform, cloud consoles, generated
-      passwords, root/SYSTEM shells, and database consoles are used only for
-      provisioning, diagnostics, reset, observation, or teardown.
-- [ ] Every required RAES objective, flag, and success condition is reached
-      from the intended participant privilege context.
+- [ ] The participant entry surface exists and is reachable. The documentation identifies it.
+- [ ] The manual proof executes the full happy path from the participant surface, command by command.
+- [ ] Use operator channels only for provisioning, diagnostics, reset, observation, or teardown.
+      These include SSM, Terraform, cloud consoles, generated passwords, root/SYSTEM shells, and database consoles.
+- [ ] The proof reaches every required RAES objective, flag, and success condition from the intended participant privilege context.
 - [ ] Negative gates prove objectives/flags are not trivially reachable before
       the required action or privilege.
 - [ ] Reset, persistence, survival, or cleanup behavior works where claimed.
 - [ ] Automated rehearsal passes against the same golden build profile.
 - [ ] The human walkthrough and automated rehearsal exercise the same declared
       RAES behavior and objectives.
-- [ ] Durable evidence is committed as a rehearsal report.
-- [ ] Teardown is run and verified; no live range resources remain.
-- [ ] `pack.yaml.status: golden` is set only after the above proof exists.
+- [ ] The repository contains durable evidence in a committed rehearsal report.
+- [ ] Teardown and its verification leave no live range resources.
+- [ ] Set `pack.yaml.status: golden` only after the above proof exists.
 
 ### Scenario milestone structure
 
-A new scenario milestone should be structured so the work naturally reaches the
-definition of done instead of relying on reviewer memory. Unless a scenario is
+Structure a new scenario milestone to reach the definition of done without relying on reviewer memory. Unless a scenario is
 explicitly smaller, create or track issues for these slices:
 
 - [ ] Scenario contract and pack skeleton.
@@ -607,17 +580,14 @@ explicitly smaller, create or track issues for these slices:
 - [ ] Final manual participant walkthrough.
 - [ ] Final docs, status, evidence, and teardown reconciliation.
 
-The **final manual participant walkthrough** is its own slice. It is not
-subsumed by "tests passed" or "Terraform applied." That slice stands up the
-range, enters through the participant surface, works the happy path by hand,
-fixes every discovered defect, re-runs the affected manual step, runs automated
-rehearsal, tears down, and records exactly what was proven.
+The **final manual participant walkthrough** is its own slice. "Tests passed" or "Terraform applied" does not complete it.
+That work starts the range and manually exercises the happy path through the participant surface.
+It includes defect repairs, repetition of affected manual steps, automated rehearsal, teardown, and a record of the proven results.
 
 ## How a consumer uses a pack
 
-À la carte. A consumer takes what it needs — the SDL as a start-state seed, the
-assets, the flags + placement, the challenge text — and **bakes it its own
-way**. The `build/`, `tests/`, and `ctfd/` are *the reference* — used as-is,
+À la carte. A consumer selects the SDL start state, assets, flags, placement, and challenge text as needed.
+It adapts that content to its own system. The `build/`, `tests/`, and `ctfd/` are *the reference* — used as-is,
 adapted, or discarded. Nothing in the pack presumes how the consumer runs it.
 
 ## Required vs optional
@@ -627,8 +597,8 @@ A pack puts in what the scenario has. The sections divide into three tiers:
 | Tier | Sections | Rule |
 |---|---|---|
 | **Required** | `pack.yaml`, `sdl/`, `docs/concepts.md`, `docs/attack-path.md` | Every pack. A pack with no identity, no start state, and no way to understand it is not a pack. |
-| **Required-if-present** | the flag layer (`flags/` + `challenges/` + `ctfd/`); the reference triangle (`build/` + `tests/` + `docs/walkthroughs/`) | Each group is all-or-nothing. If a pack ships flags it ships their placement and challenge text; if it ships a golden build it ships the tests and the matching walkthrough. |
-| **Optional** | `assets/`, `docs/lineage.md`, `docs/diagrams/`, `profiles/`, `pack.compatibility.yaml`, `experiments/` | Include when the scenario has them. `profiles/` (delivery bundles) ships its own `profiles/bundles.yaml` manifest + `validate_*.py` gate when present. `pack.compatibility.yaml` is validated when `pack.yaml` references it. `experiments/` is validated through RAES when present. |
+| **Required-if-present** | the flag layer (`flags/` + `challenges/` + `ctfd/`); the reference triangle (`build/` + `tests/` + `docs/walkthroughs/`) | Each group is all-or-nothing. A pack with flags ships their placement and challenge text. A golden build includes tests and the matching walkthrough. |
+| **Optional** | `assets/`, `docs/lineage.md`, `docs/diagrams/`, `profiles/`, `pack.compatibility.yaml`, `experiments/` | Include when the scenario has them. `profiles/` (delivery bundles) ships its own `profiles/bundles.yaml` manifest + `validate_*.py` gate when present. Validation checks `pack.compatibility.yaml` when `pack.yaml` references it. RAES validates `experiments/` when present. |
 
 The **minimum complete pack** is therefore `pack.yaml` + `sdl/` +
 `docs/concepts.md` + `docs/attack-path.md`. A pure-emulation scenario with no objectives is complete
@@ -669,7 +639,7 @@ Rules:
 - **One entry per flag**, keyed by `flag_id`. The id is the join key to
   `challenges/` and to the walkthroughs.
 - **`source` is one of `value` / `generator` / `instructions`.** Exactly one of
-  `value` / `generator` / `instructions` is populated to match.
+  `value` / `generator` / `instructions` has a value that matches `source`.
 - **`host` names an asset** that exists in the SDL start state; **`path`** is
   where the value lands on it. Together they are the "flag X goes at host/path
   Y" contract.
@@ -695,18 +665,14 @@ challenges:
 Keep the contract minimal and let the loader own presentation: `ctfd/` maps
 these fields onto CTFd's own challenge / hint / scoring model. Challenge grouping
 such as a CTFd *category* is adapter-local presentation, not part of the
-canonical challenge contract: define it in the loader's own configuration. It is
-never promoted to an ATT&CK/ATLAS classification or copied back into the pack
-challenge shape — governed tactic/technique classification lives in RAES SDL, not
-a pack field ([ADR 0021](../../../docs/decisions/adrs/0021-adopt-raes-environment-pack-identity.md)).
-Long prose hints or per-flag write-ups may live in their own files under
-`challenges/` and be referenced from the entry; the YAML index stays the
-canonical list.
+canonical challenge contract: define it in the loader's own configuration. Do not use it as an ATT&CK/ATLAS classification or copy it into the pack challenge shape.
+Governed tactic/technique classification belongs in RAES SDL, not a pack field ([ADR 0021](../../../docs/decisions/adrs/0021-adopt-raes-environment-pack-identity.md)).
+Long hints or per-flag explanations may live in separate files under `challenges/`.
+The entry may reference them; the YAML index stays the canonical list.
 
 ## Build, release & versioning
 
-A pack is packaged for release by the repo-wide, **static and read-only** gate
-the `raes-pack-release` gate. It derives release
+The repository-wide `raes-pack-release` gate prepares a pack for release through **static, read-only** checks. It derives release
 views from the contracts above — it never stands up a range, calls a cloud/CTFd/
 Terraform/Docker API, mutates state, or uploads. It runs in or behind the
 existing environment-pack-content gate (`raes-pack-validate`); a pack is
@@ -721,25 +687,20 @@ skips, never a silent partial release.
   every shared/participant/operator entrypoint and validation reference present
   on disk. `planned` / `not_shipped` rows are honest metadata and need no shipped
   content; they are never packaged as supported.
-- **Build (boundary split).** Each `artifact_boundaries` group is staged into its
-  own release root — `participant/`, `operator/`, `restricted/`, `commercial/` —
+- **Build (boundary split).** The tool stages each `artifact_boundaries` group into its own release root — `participant/`, `operator/`, `restricted/`, `commercial/` —
   so participant-visible, operator-only, and restricted non-participant material
   are physically separated. The authored `oracle_only` label maps to the
   `restricted` release view through the single `BOUNDARY_TIERS` seam and gains no
   scenario or validation-oracle meaning from that label. Participant and restricted non-participant roots must pass the
-  disjointness rule above before any copy starts. Every member is read through a
-  **root-anchored, no-follow descriptor**, so the safety decision and the copy are
-  the same file object and a path component cannot be swapped for a symlink
-  between them; `..`, absolute paths, symlinks, hardlinks, and special files all
-  fail closed. Staged files are written with a fixed safe mode rather than
-  inheriting the source's ownership, ACLs, extended attributes, or set-id bits.
+  disjointness rule above before any copy starts. The tool reads every member through a **root-anchored, no-follow descriptor**.
+  The safety decision and copy use the same file object, which prevents a symlink substitution between them.
+  The tool refuses `..`, absolute paths, symlinks, hardlinks, and special files.
+  It writes staged files with a fixed safe mode, without source ownership, ACLs, extended attributes, or set-id bits.
   The operator-token leak scan is re-run over the staged participant tier so
   no restricted operator vocabulary reaches a participant artifact.
 - **Profile smoke.** Delivery-bundle selection must change participant exposure:
-  each supported bundle's participant view (`_shared/` includes + its
-  `participant/` entrypoints) is assembled and the views are proven non-identical
-  across bundles, with operator entrypoints never resolving under a participant
-  root.
+  the tool assembles each supported bundle's participant view from `_shared/` includes and its `participant/` entrypoints.
+  It checks that views differ across bundles and that operator entrypoints never resolve under participant roots.
 - **Publication profile.** `build` emits `release.yaml` as a schema-backed
   `environment-pack-publication/v2` document — a consumer contract, not an
   informational summary — and validates it before promotion. Its `release` block
@@ -755,9 +716,9 @@ skips, never a silent partial release.
   unchanged release. `pack.yaml.version` is the pack release version — CI
   numbers, timestamps, and git SHAs are build provenance, not semantic versions.
 
-  A published release is immutable: rebuilding the same version with different
-  bound identities is refused, and only an identity-equivalent rebuild is
-  idempotent.
+  A published release is immutable.
+  The tool refuses a rebuild of the same version with different bound identities.
+  Only an identity-equivalent rebuild is idempotent.
 
 See the [publication profile](#publication-profile) section below.
 
@@ -772,10 +733,9 @@ raes-pack-release metadata --pack <pack>
 ## Publication profile
 
 The publication profile turns one validated pack release into distributable,
-verifiable release views. It **consumes** the RAES artifact-requirement contract
-(RAES ADR-098, `artifact-requirement-v1`) and defines no RAES semantics: author
-posture, mechanism vocabulary, acquisition, timing, permitted routes, and trust
-references are RAES-owned and read from the installed `raes` release. See
+verifiable release views. It **consumes** the RAES artifact-requirement contract (RAES ADR-098, `artifact-requirement-v1`).
+It defines no RAES semantics.
+The installed `raes` release supplies author posture, mechanism vocabulary, acquisition, timing, permitted routes, and trust references. See
 [ADR 0028](../../../docs/decisions/adrs/0028-project-raes-artifact-satisfaction-into-publication.md).
 
 Publication is a **claim about release assets**, never an override of author
@@ -790,7 +750,7 @@ pack's `sdl/`:
   specifications. The advertised set is never exhaustive;
 - an **open** requirement may reference an applicable backend capability with no
   published artifact, candidate, or recipe; and
-- a requirement may be published with **nothing at all**. Absence is not an
+- a release may supply **nothing at all** for a requirement. Absence is not an
   unsatisfied, exhaustive-alternatives, or pull-at-runtime claim.
 
 A pack declares what a release supplies through an optional `pack.yaml` pointer:
@@ -800,22 +760,19 @@ publication_supply: publication-supply.yaml
 ```
 
 The file lists `publications`, `capability_claims`, `availability`, and
-`channels`. Derivation cannot invent which permitted assets an author chose to
-ship, so those rows are authored; everything else in the profile — view
-structure, identity binding, and contract facts — is derived by the release tool.
+`channels`. Authors supply those rows because derivation cannot identify their choice of permitted assets.
+The release tool derives view structure, identity binding, and contract facts.
 Any publication or capability claim requires the pack to have opted into content
 identity (`associated_artifact_manifest`), because a claim is only meaningful
 against bound, verifiable bytes.
 
-Backend-native or dynamic satisfaction is claimed by capability reference. A bare
-backend-profile name is not evidence of mechanism support: a concrete, validated
-RAES `ArtifactMechanismCapability` is required.
+A capability reference supports a backend-native or dynamic satisfaction claim.
+A bare backend-profile name is not evidence of mechanism support.
+The claim needs a concrete, validated RAES `ArtifactMechanismCapability`.
 
 Redistribution rights, origin access, and runtime exposure remain three
 independent axes. Public and authenticated/private origins use the same
-availability record shape. Credentials, tokens, signed-URL values, secret-store
-coordinates, entitlement, and environment-variable names are **not** publication
-content and are rejected. The release tool never fetches an availability
+availability record shape. The release gate rejects credentials, tokens, signed-URL values, secret-store coordinates, entitlement, and environment-variable names from publication content. The release tool never fetches an availability
 location, resolves a channel, contacts a backend, or executes a specification.
 
 ## Pack content identity
@@ -831,13 +788,12 @@ associated_artifact_manifest: associated-artifacts.json
 
 The manifest uses `scope: scenario`, parent id equal to the pack name, logical id
 `<pack-name>-associated-artifacts`, and manifest version equal to the pack
-version. Its artifact ids are opaque RAES ids. Each payload locator uses
-`raes-environment-pack:/<percent-encoded-root-relative-path>`, which is resolved only
-inside the opened pack root and never fetched as a network URI.
+version. Its artifact ids are opaque RAES ids. Each payload locator uses `raes-environment-pack:/<percent-encoded-root-relative-path>`.
+Resolution stays inside the opened pack root and never fetches a network URI.
 
 The manifest carrier and exact `sdl/.raes/module-cache/` resolver cache are not
-payloads. Every other regular file must be represented by at least one locator,
-and every locator must resolve to an inventoried file. Scenario-pack payload
+payloads. At least one locator must represent every other regular file.
+Every locator must resolve to an inventoried file. Scenario-pack payload
 checksums use SHA-256. RAES derives the canonical set digest and validates the
 concrete SDL parent, descriptor set, checksum, size, and byte reader for every
 entry.
@@ -884,15 +840,13 @@ consumer and publisher workflows.
   RAES associated-artifact set digest. OCI manifest and layer digests are
   transport addresses only. A selector and every result state which domain a
   `sha256:` value belongs to.
-- **Content identity is mandatory once a version is published**, even for a
-  claim-free release. `raes-pack-release build --publish` refuses a pack that
+- **A published version requires content identity**, even for a claim-free release. `raes-pack-release build --publish` refuses a pack that
   declares no `associated_artifact_manifest`. A local, non-published projection
   keeps the optional binding of ADR 0028.
 - **`release.yaml` stays the single publication carrier.** A published release
   advances it to `environment-pack-publication/v2` with an `evidence` block that
-  references the generated SBOM and release provenance by digest. Both are staged
-  beside the views and stay *outside* the associated-artifact set they describe,
-  so an SBOM never folds into its own subject.
+  references the generated SBOM and release provenance by digest. The tool stages both beside the views, *outside* the associated-artifact set they describe.
+  Thus, an SBOM never folds into its own subject.
 - **The release SBOM is CycloneDX JSON**, generated per published version and
   bound to the set-digest subject. It records inventory only — never a safety,
   authenticity, or vulnerability-free claim — and preserves (references, never
@@ -900,43 +854,68 @@ consumer and publisher workflows.
 
 ### Component boundary (`publication-supply.yaml`)
 
-The SBOM is generated from a pack-controlled component boundary. Components the
-pack immutably pins are recovered from the incumbents automatically — the SDL's
-exact RAES `Source` artifacts, every `raes.lock.json` module, and each
-materialized-kit `component_inventory` (recovered through its immutable kit
-source and revision, never inferred from filenames) — so an author can never omit
-them. The optional `publication_supply` input (validated as a closed,
+The generator uses the pack-controlled component boundary for the SBOM.
+It automatically includes exact SDL RAES `Source` artifacts, every `raes.lock.json` module, and each materialized-kit `component_inventory`.
+It recovers kit inventories through their immutable source and revision, without filename inference.
+Authors cannot omit these derived components. The optional `publication_supply` input (validated as a closed,
 schema-backed contract) *adds* the rest of the boundary and enriches the
 incumbents:
 
+Use `name`, `version`, `license`, `license_evidence`, and `source_url` for component license declarations.
+`version` names the examined release.
+`license` is an SPDX expression or `NOASSERTION` when unknown.
+`license_evidence` is an HTTPS URL or a bundled UTF-8 text file path relative to the pack root.
+`source_url` is the matching HTTPS source location, when available.
+URLs must contain no credentials.
+
+For a license outside the SPDX list, use `LicenseRef-` and bundle its text in `license_evidence`.
+Include the declaration and text files in the associated-artifact inventory.
+The kit's top-level `license` object covers only kit files; component licenses are separate.
+
+This excerpt comes from the TechVault pack's Redis declaration:
+
 ```yaml
-# publication-supply.yaml
 schema_version: environment-pack-publication-supply/v1
 component_boundary:
-  - id: base-image-python
-    scope: pinned              # shipped | pinned | external | runtime-selected | opaque | unresolved
-    kind: container-image
-    authority: raes-artifact   # raes-source | raes-artifact | module-lock | kit | associated-artifact | upstream-sbom | author-declared-external
-    ref: docker.io/library/python
-    version: "3.12-slim"
-    digest: "sha256:…"        # required for shipped/pinned components
-    license: PSF-2.0
-    description: interpreter base image the golden build pins
+  - id: component-8-redis
+    scope: external
+    kind: executable
+    authority: author-declared-external
+    ref: Redis
+    name: Redis
+    version: 7.4.12
+    license: (LicenseRef-RSALv2 OR SSPL-1.0) AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT
+    license_evidence: licenses/RSALv2-redis-7.4.12-LICENSE.txt
+    source_url: https://github.com/redis/redis/tree/7.4.12
+    description: Cache for MISP.
 ```
 
-A `shipped` or `pinned` component must carry a content digest and may not use the
-`author-declared-external` authority; `external`, `runtime-selected`, `opaque`,
-and `unresolved` scopes are honest, non-guessed states the generator does not
-resolve transitively. A declaration that contradicts an incumbent digest fails
-publication.
+A new `shipped` or `pinned` component needs a content digest unless its `ref` matches a derived component.
+These scopes cannot use `author-declared-external` authority.
+The scopes `external`, `runtime-selected`, `opaque`, and `unresolved` record contents that the generator does not resolve transitively.
+Every selected kit component reaches the SBOM, including `external` and `unresolved` rows.
+A pack row can complete missing kit license data; a conflicting license or digest fails publication.
+
+The tool calculates the permissive category from the pinned Blue Oak Council License List, version 16.
+Authors do not supply that category.
+
+The first-party policy rejects missing, invalid, or `NOASSERTION` licenses and requires evidence.
+Correct copyleft and proprietary declarations pass the content policy.
+The package retains support for older declarations.
+A missing or invalid license appears as `NOASSERTION` in the CycloneDX 1.5 pack SBOM.
+Older pack free text also remains in the `raes:component-license-declared` property.
+
+
+A declaration covers the named product, not a complete container or virtual machine image.
+Image redistribution needs the image SBOM.
+Consumers must review `NOASSERTION` and `LicenseRef-` themselves.
+Preserve the third-party copyright and license notices.
+These declarations and categories give no legal advice.
 
 ## Explicitly not in scope
 
-To keep packs declarative and consumer-agnostic, a pack is **not** any of: a
-runtime/engine, a "generator" abstraction, a capability-negotiation or adapter
-API, a dependency **lockfile** or runtime contract a consumer must satisfy, a
-scoreboard, a range portal, class-management UX, or an emitted
-telemetry/observability contract. Those are runtime concerns owned by whatever
+A pack does not supply a runtime engine, generator abstraction, capability-negotiation API, or adapter API.
+It supplies no dependency lockfile, required runtime contract, scoreboard, range portal, class-management UX, or emitted telemetry/observability contract. Those are runtime concerns owned by whatever
 consumes the pack — not the pack. The golden reference build is the one runtime
 proof the pack ships, and it must be participant-equivalent as defined above.
 

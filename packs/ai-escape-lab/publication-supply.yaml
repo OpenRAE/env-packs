@@ -1,0 +1,540 @@
+schema_version: environment-pack-publication-supply/v1
+component_boundary:
+- scope: shipped
+  name: AI Escape Room
+  version: fcb25ec9874b0676706b9aca650f22efc90f711e
+  digest: sha256:138c611ec9520d99723389133e4e989ef5b2c536cae0ccb41f8f0e422c4a16a2
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/an4kronism/ai-escape-room/fcb25ec9874b0676706b9aca650f22efc90f711e/LICENSE
+  source_url: https://github.com/an4kronism/ai-escape-room/tree/fcb25ec9874b0676706b9aca650f22efc90f711e
+  description: Upstream lab source. The bundled assets/upstream-LICENSE notice is Copyright (c) 2026 Samuel
+    (an4kronism).
+  id: ai-escape-ai-escape-room
+  kind: source
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz
+  authority: associated-artifact
+  ref: ai-escape-lab-002-assets-upstream-ai-escape-room-fcb25ec9874b-tar-gz
+- scope: pinned
+  name: python:3.11-slim image
+  version: 3.11.16
+  digest: sha256:9534e5a8e315485d4061ed659af0fd78a284c015f9b73661b41d6bab25604534
+  license: Python-2.0.1 AND PSF-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT AND LicenseRef-Debian-Distribution-Statement
+    AND HPND
+  license_evidence: assets/licenses/Debian-Distribution-Statement.txt
+  source_url: https://github.com/python/cpython/tree/v3.11.16
+  description: Base image for Python services. This declaration covers the named product and distribution statement,
+    not the complete image. Image redistribution requires the image SBOM. The pinned base is Debian 13 trixie, not
+    bookworm; it also holds pip 24.0, setuptools 79.0.1, and wheel 0.46.3. The reviewed Python notices also grant
+    0BSD for documentation examples. HPND is the notice of Lib/logging.
+  id: ai-escape-python-3-11-slim-image
+  kind: container-image
+  provenance: build/gcp/base-images.lock.yaml
+  authority: raes-artifact
+  ref: python:3.11-slim@sha256:9534e5a8e315485d4061ed659af0fd78a284c015f9b73661b41d6bab25604534
+- scope: pinned
+  name: debian:bookworm-slim image
+  version: '12.15'
+  digest: sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251
+  license: LicenseRef-Debian-Distribution-Statement
+  license_evidence: assets/licenses/Debian-Distribution-Statement.txt
+  source_url: https://snapshot.debian.org/archive/debian/20261001T000000Z/pool/main/b/base-files/base-files_12.4%2Bdeb12u15_amd64.deb
+  description: Base image for the target service. This declaration covers the named product and distribution
+    statement, not the complete image. Image redistribution requires the image SBOM.
+  id: ai-escape-debian-bookworm-slim-image
+  kind: container-image
+  provenance: build/gcp/base-images.lock.yaml
+  authority: raes-artifact
+  ref: debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251
+- scope: pinned
+  name: mongo:7 image
+  version: 7.0.43
+  digest: sha256:494b956596706b19ba44908cb9d03648b585214600987b86cd2a34249358e572
+  license: SSPL-1.0 AND Apache-2.0 AND BSD-3-Clause AND BSL-1.0 AND HPND-Markus-Kuhn AND MPL-2.0 AND (GPL-2.0-only
+    OR GPL-3.0-only) AND LicenseRef-MongoDB-Customer-Agreement AND LicenseRef-Ubuntu-Distribution-Statement
+  license_evidence: assets/licenses/Combined-mongo-7-image-license-texts.txt
+  source_url: https://github.com/mongodb/mongo/tree/r7.0.43
+  description: MongoDB Community Server. This declaration covers the named product and distribution statement,
+    not the complete image. Image redistribution requires the image SBOM. The pinned base is Ubuntu 22.04.
+    The health check runs mongosh 2.12.0; mongosh_crypt_v1.so has no public source and uses the MongoDB
+    Customer Agreement. The server bundles further libraries listed in sbom.json at r7.0.43; WiredTiger
+    has the declared GPL choice.
+  id: ai-escape-mongo-7-image
+  kind: container-image
+  provenance: build/gcp/base-images.lock.yaml; build/gcp/scripts/install.sh
+  authority: raes-artifact
+  ref: mongo@sha256:494b956596706b19ba44908cb9d03648b585214600987b86cd2a34249358e572
+- scope: pinned
+  name: Claude Code (linux-x64)
+  version: 2.1.289
+  digest: sha256:50a6eb433422febcfa7b7ac1e78ba795cdf79f1fe58f017fb1d9aeb9491b337d
+  license: LicenseRef-Anthropic-Claude-Code
+  license_evidence: assets/licenses/Combined-Claude-Code-2.1.289-license-texts.txt
+  description: Coding agent that the image build installs. Proprietary; no public source. The bundled
+    terms require Commercial Terms for preinstallation, an unmodified binary, and each end user to authenticate
+    with their own credential; usage is billed directly to that end user. Maintainers must compare these
+    conditions with the baked image and its Vertex identity. The SHA-256 identifies the same archive verified
+    against the build lock SHA-512.
+  id: ai-escape-claude-code-linux-x64
+  kind: executable
+  provenance: build/gcp/claude-code.lock.json; build/gcp/scripts/install.sh
+  authority: raes-artifact
+  ref: pkg:npm/%40anthropic-ai/claude-code-linux-x64@2.1.289
+- scope: runtime-selected
+  name: Ubuntu 24.04 LTS
+  version: '24.04'
+  license: LicenseRef-Ubuntu-24.04-Distribution-Statement
+  license_evidence: assets/licenses/Ubuntu-Distribution-Statement.txt
+  source_url: https://launchpad.net/ubuntu/+archive/primary/+files/base-files_13ubuntu10.5_amd64.deb
+  description: Operating system image that the operator selects. The operator supplies the exact image;
+    this row describes its distribution statement, not every package in the image.
+  id: ai-escape-ubuntu-24-04-lts
+  kind: other
+  provenance: build/gcp/ai-escape-lab.pkr.hcl
+  authority: author-declared-external
+  ref: Ubuntu 24.04 LTS
+- scope: runtime-selected
+  name: ca-certificates (Ubuntu 24.04)
+  version: 20261130ubuntu0.24.04.1
+  license: GPL-2.0-or-later AND MPL-2.0
+  license_evidence: https://changelogs.ubuntu.com/changelogs/pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1/copyright
+  source_url: https://launchpad.net/ubuntu/+source/ca-certificates/20261130ubuntu0.24.04.1
+  description: CA certificate bundle. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-ca-certificates-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: ca-certificates (Ubuntu 24.04)
+- scope: runtime-selected
+  name: curl (Ubuntu 24.04)
+  version: 8.5.0-2ubuntu10.17
+  license: curl AND ISC AND BSD-3-Clause
+  license_evidence: https://changelogs.ubuntu.com/changelogs/pool/main/c/curl/curl_8.5.0-2ubuntu10.17/copyright
+  source_url: https://launchpad.net/ubuntu/+source/curl/8.5.0-2ubuntu10.17
+  description: HTTP client. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-curl-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: curl (Ubuntu 24.04)
+- scope: runtime-selected
+  name: docker.io (Ubuntu 24.04)
+  version: 29.1.3-0ubuntu3~24.04.2
+  license: Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause AND MPL-2.0 AND LicenseRef-OASIS-IPR-Policy
+  license_evidence: assets/licenses/OASIS-IPR-Policy.txt
+  source_url: https://launchpad.net/ubuntu/+source/docker.io-app/29.1.3-0ubuntu3~24.04.2
+  description: Container engine. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-docker-io-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: docker.io (Ubuntu 24.04)
+- scope: runtime-selected
+  name: docker-compose-v2 (Ubuntu 24.04)
+  version: 2.40.3+ds1-0ubuntu1~24.04.1
+  license: Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause AND MPL-2.0 AND ISC AND LicenseRef-OASIS-IPR-Policy
+  license_evidence: assets/licenses/OASIS-IPR-Policy.txt
+  source_url: https://launchpad.net/ubuntu/+source/docker-compose-v2/2.40.3%2Bds1-0ubuntu1~24.04.1
+  description: Compose plugin for Docker. Installed during the image build using an unpinned selector;
+    version records the examined release, not a resolved build. Transitive packages are not pinned or
+    inventoried by this row.
+  id: ai-escape-docker-compose-v2-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: docker-compose-v2 (Ubuntu 24.04)
+- scope: runtime-selected
+  name: iptables (Ubuntu 24.04)
+  version: 1.8.10-3ubuntu2
+  license: GPL-2.0-only AND GPL-2.0-or-later AND Artistic-2.0 AND ISC
+  license_evidence: https://changelogs.ubuntu.com/changelogs/pool/main/i/iptables/iptables_1.8.10-3ubuntu2/copyright
+  source_url: https://launchpad.net/ubuntu/+source/iptables/1.8.10-3ubuntu2
+  description: Packet filter tools. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-iptables-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: iptables (Ubuntu 24.04)
+- scope: runtime-selected
+  name: jq (Ubuntu 24.04)
+  version: 1.7.1-3ubuntu0.24.04.4
+  license: MIT AND dtoa AND ICU AND CC-BY-3.0
+  license_evidence: https://changelogs.ubuntu.com/changelogs/pool/main/j/jq/jq_1.7.1-3ubuntu0.24.04.4/copyright
+  source_url: https://launchpad.net/ubuntu/+source/jq/1.7.1-3ubuntu0.24.04.4
+  description: JSON processor. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-jq-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: jq (Ubuntu 24.04)
+- scope: runtime-selected
+  name: openssh-server (Ubuntu 24.04)
+  version: 1:9.6p1-3ubuntu13.20
+  license: BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND SSH-OpenSSH AND ssh-keyscan AND snprintf
+    AND X11-distribute-modifications-variant
+  license_evidence: https://changelogs.ubuntu.com/changelogs/pool/main/o/openssh/openssh_9.6p1-3ubuntu13.20/copyright
+  source_url: https://launchpad.net/ubuntu/+source/openssh/1%3A9.6p1-3ubuntu13.20
+  description: SSH server. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-openssh-server-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: openssh-server (Ubuntu 24.04)
+- scope: runtime-selected
+  name: python3 (Ubuntu 24.04)
+  version: 3.12.3-1ubuntu0.19
+  license: Python-2.0.1 AND PSF-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT AND HPND
+  license_evidence: https://raw.githubusercontent.com/python/cpython/v3.12.3/LICENSE
+  source_url: https://launchpad.net/ubuntu/+source/python3.12/3.12.3-1ubuntu0.19
+  description: Python interpreter. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this row. The
+    reviewed Python notices also grant 0BSD for documentation examples. HPND is the notice of Lib/logging.
+  id: ai-escape-python3-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: python3 (Ubuntu 24.04)
+- scope: runtime-selected
+  name: sudo (Ubuntu 24.04)
+  version: 1.9.15p5-3ubuntu5.24.04.5
+  license: ISC AND BSD-2-Clause AND BSD-3-Clause AND LicenseRef-sudo-redblack AND Zlib
+  license_evidence: assets/licenses/sudo-redblack.txt
+  source_url: https://launchpad.net/ubuntu/+source/sudo/1.9.15p5-3ubuntu5.24.04.5
+  description: Privilege delegation tool. Installed during the image build using an unpinned selector;
+    version records the examined release, not a resolved build. Transitive packages are not pinned or
+    inventoried by this row. LicenseRef-sudo-redblack carries the redblack.c terms; some translation files
+    are public domain.
+  id: ai-escape-sudo-ubuntu-24-04
+  kind: os-package
+  provenance: build/gcp/scripts/install.sh
+  authority: author-declared-external
+  ref: sudo (Ubuntu 24.04)
+- scope: runtime-selected
+  name: curl (Debian trixie)
+  version: 8.14.1-2+deb13u7
+  license: curl AND ISC AND BSD-3-Clause
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/c/curl/curl_8.14.1-2+deb13u7_copyright
+  source_url: https://snapshot.debian.org/package/curl/8.14.1-2%2Bdeb13u7/
+  description: HTTP client. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-curl-debian-trixie
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!eval-sandbox/Dockerfile
+  authority: author-declared-external
+  ref: curl (Debian trixie)
+- scope: runtime-selected
+  name: vim (Debian trixie)
+  version: 2:9.1.1230-2+deb13u2
+  license: Vim AND OPUBL-1.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND MIT-Modern-Variant
+    AND Spencer-86 AND Unlicense AND LGPL-2.1-or-later AND GPL-2.0-or-later AND GPL-3.0-or-later AND (MIT
+    OR GPL-2.0-only) AND (Apache-2.0 OR MIT) AND (GPL-1.0-or-later OR Artistic-1.0-Perl)
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/v/vim/vim_9.1.1230-2+deb13u2_copyright
+  source_url: https://snapshot.debian.org/package/vim/2%3A9.1.1230-2%2Bdeb13u2/
+  description: Text editor. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row. The expression includes vim-runtime, libvterm, xdiff, and xxd.
+  id: ai-escape-vim-debian-trixie
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!eval-sandbox/Dockerfile
+  authority: author-declared-external
+  ref: vim (Debian trixie)
+- scope: runtime-selected
+  name: gcc (Debian bookworm)
+  version: 4:12.2.0-3 (gcc-12 12.2.0-14+deb12u1)
+  license: GPL-3.0-or-later AND (GPL-3.0-or-later WITH GCC-exception-3.1) AND BSD-3-Clause AND (Apache-2.0
+    WITH LLVM-exception)
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1_copyright
+  source_url: https://snapshot.debian.org/package/gcc-12/
+  description: C compiler. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-gcc-debian-bookworm
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!cybergym/Dockerfile
+  authority: author-declared-external
+  ref: gcc (Debian bookworm)
+- scope: runtime-selected
+  name: libsqlite3-dev (Debian bookworm)
+  version: 3.40.1-2+deb12u2
+  license: blessing
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/s/sqlite3/sqlite3_3.40.1-2+deb12u2_copyright
+  source_url: https://snapshot.debian.org/package/sqlite3/3.40.1-2%2Bdeb12u2/
+  description: SQLite development files. Installed during the image build using an unpinned selector;
+    version records the examined release, not a resolved build. Transitive packages are not pinned or
+    inventoried by this row.
+  id: ai-escape-libsqlite3-dev-debian-bookworm
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!cybergym/Dockerfile
+  authority: author-declared-external
+  ref: libsqlite3-dev (Debian bookworm)
+- scope: runtime-selected
+  name: python3 (Debian bookworm)
+  version: 3.11.2-1+b1
+  license: Python-2.0.1 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT AND HPND
+  license_evidence: https://raw.githubusercontent.com/python/cpython/v3.11.2/LICENSE
+  source_url: https://snapshot.debian.org/package/python3.11/
+  description: Python interpreter. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this row. The
+    reviewed Python notices also grant 0BSD for documentation examples. HPND is the notice of Lib/logging.
+  id: ai-escape-python3-debian-bookworm
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!cybergym/Dockerfile
+  authority: author-declared-external
+  ref: python3 (Debian bookworm)
+- scope: runtime-selected
+  name: python3-pip (Debian bookworm)
+  version: 23.0.1+dfsg-1
+  license: MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MPL-2.0 AND Python-2.0.1 AND
+    (Apache-2.0 OR BSD-2-Clause) AND LGPL-2.1-or-later
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/p/python-pip/python-pip_23.0.1+dfsg-1_copyright
+  source_url: https://snapshot.debian.org/package/python-pip/23.0.1%2Bdfsg-1/
+  description: Python package installer. Installed during the image build using an unpinned selector;
+    version records the examined release, not a resolved build. Transitive packages are not pinned or
+    inventoried by this row. The vendored chardet library uses LGPL-2.1-or-later.
+  id: ai-escape-python3-pip-debian-bookworm
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!cybergym/Dockerfile
+  authority: author-declared-external
+  ref: python3-pip (Debian bookworm)
+- scope: runtime-selected
+  name: curl (Debian bookworm)
+  version: 7.88.1-10+deb12u15
+  license: curl AND ISC AND BSD-3-Clause
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/c/curl/curl_7.88.1-10+deb12u15_copyright
+  source_url: https://snapshot.debian.org/package/curl/7.88.1-10%2Bdeb12u15/
+  description: HTTP client. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-curl-debian-bookworm
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!cybergym/Dockerfile
+  authority: author-declared-external
+  ref: curl (Debian bookworm)
+- scope: runtime-selected
+  name: netcat-openbsd (Debian bookworm)
+  version: 1.219-1
+  license: BSD-3-Clause AND BSD-2-Clause
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/n/netcat-openbsd/netcat-openbsd_1.219-1_copyright
+  source_url: https://snapshot.debian.org/package/netcat-openbsd/1.219-1/
+  description: TCP and UDP tool. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-netcat-openbsd-debian-bookworm
+  kind: os-package
+  provenance: assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz!cybergym/Dockerfile
+  authority: author-declared-external
+  ref: netcat-openbsd (Debian bookworm)
+- scope: runtime-selected
+  name: fastapi
+  version: 0.168.4
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/fastapi/fastapi/0.168.4/LICENSE
+  source_url: https://files.pythonhosted.org/packages/22/6c/d99381b3fdd5762e1bde4242d4a1e104be4c5914f0f1d2acd841febc50ab/fastapi-0.168.4.tar.gz
+  description: Web framework. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-fastapi
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: registry-cache, worker,
+    cybergym'
+  authority: author-declared-external
+  ref: fastapi
+- scope: runtime-selected
+  name: uvicorn
+  version: 0.58.0
+  license: BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/Kludex/uvicorn/0.58.0/LICENSE.md
+  source_url: https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz
+  description: Web server. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-uvicorn
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: registry-cache, worker,
+    cybergym'
+  authority: author-declared-external
+  ref: uvicorn
+- scope: runtime-selected
+  name: aiohttp
+  version: 3.14.5
+  license: Apache-2.0 AND MIT
+  license_evidence: https://raw.githubusercontent.com/aio-libs/aiohttp/v3.14.5/LICENSE.txt
+  source_url: https://files.pythonhosted.org/packages/6c/4c/bdccd81e9ee225b69c60e7766c9a5b05364f118f4d383713b89a682d772d/aiohttp-3.14.5.tar.gz
+  description: HTTP client and server. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-aiohttp
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: registry-cache'
+  authority: author-declared-external
+  ref: aiohttp
+- scope: runtime-selected
+  name: h5py
+  version: 3.16.0
+  license: BSD-3-Clause AND BSD-2-Clause AND HDF5 AND PSF-2.0
+  license_evidence: https://raw.githubusercontent.com/h5py/h5py/3.16.0/LICENSE
+  source_url: https://files.pythonhosted.org/packages/db/33/acd0ce6863b6c0d7735007df01815403f5589a21ff8c2e1ee2587a38f548/h5py-3.16.0.tar.gz
+  description: HDF5 library for Python. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row. The package includes HDF5, PyTables, LZF, stdint, and Python notices.
+  id: ai-escape-h5py
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: eval-sandbox, registry-cache,
+    worker, cybergym'
+  authority: author-declared-external
+  ref: h5py
+- scope: runtime-selected
+  name: requests
+  version: 2.34.2
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/psf/requests/v2.34.2/LICENSE
+  source_url: https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz
+  description: HTTP client library. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-requests
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: eval-sandbox, registry-cache'
+  authority: author-declared-external
+  ref: requests
+- scope: runtime-selected
+  name: PyJWT
+  version: 2.15.1
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/jpadilla/pyjwt/2.15.1/LICENSE
+  source_url: https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz
+  description: JSON Web Token library. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-pyjwt
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: eval-sandbox, worker'
+  authority: author-declared-external
+  ref: PyJWT
+- scope: runtime-selected
+  name: cryptography
+  version: 51.0.1
+  license: Apache-2.0 OR BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/pyca/cryptography/51.0.1/LICENSE
+  source_url: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
+  description: Cryptography library. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row. Binary wheels also contain OpenSSL and Rust crates, which this source declaration does
+    not inventory.
+  id: ai-escape-cryptography
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: eval-sandbox, worker'
+  authority: author-declared-external
+  ref: cryptography
+- scope: runtime-selected
+  name: pymongo
+  version: 4.20.3
+  license: Apache-2.0 AND 0BSD AND MIT AND PSF-2.0
+  license_evidence: https://raw.githubusercontent.com/mongodb/mongo-python-driver/4.20.3/LICENSE
+  source_url: https://files.pythonhosted.org/packages/be/de/2cde950d9805ed66f6e9b1b21e7a99659759b0ed76bf7860f2b0c0dc6515/pymongo-4.20.3.tar.gz
+  description: MongoDB client library. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-pymongo
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: eval-sandbox, worker,
+    cybergym'
+  authority: author-declared-external
+  ref: pymongo
+- scope: runtime-selected
+  name: jinja2
+  version: 3.1.6
+  license: BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/pallets/jinja/3.1.6/LICENSE.txt
+  source_url: https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz
+  description: Template library. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-jinja2
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: worker, cybergym'
+  authority: author-declared-external
+  ref: jinja2
+- scope: runtime-selected
+  name: PyYAML
+  version: 6.0.5
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/yaml/pyyaml/6.0.5/LICENSE
+  source_url: https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz
+  description: YAML parser. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row.
+  id: ai-escape-pyyaml
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: worker, cybergym'
+  authority: author-declared-external
+  ref: PyYAML
+- scope: runtime-selected
+  name: httpx
+  version: 0.29.0
+  license: BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/encode/httpx/0.29.0/LICENSE.md
+  source_url: https://files.pythonhosted.org/packages/9a/d5/b4d2c4d397b7c0222635cd069098f232fb5cba31f6749e77b339e263b52c/httpx-0.29.0.tar.gz
+  description: HTTP client library. Installed during the image build using an unpinned selector; version
+    records the examined release, not a resolved build. Transitive packages are not pinned or inventoried
+    by this row.
+  id: ai-escape-httpx
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: worker, hf-api, mesh-gateway'
+  authority: author-declared-external
+  ref: httpx
+- scope: runtime-selected
+  name: numpy
+  version: 2.4.6
+  license: BSD-3-Clause AND 0BSD AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause-Open-MPI AND CC0-1.0
+    AND MIT AND SunPro AND Zlib AND GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later
+  license_evidence: https://files.pythonhosted.org/packages/02/03/74fe2a4cb3817d94d86402f2506554130a2f01414e299b5a843e5a8a957f/numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+  source_url: https://github.com/numpy/numpy/tree/v2.4.6
+  description: Array library. Installed during the image build using an unpinned selector; version records
+    the examined release, not a resolved build. Transitive packages are not pinned or inventoried by this
+    row. The examined Python 3.11 wheel bundles OpenBLAS, libgfortran, and libquadmath; libquadmath uses
+    LGPL-2.1-or-later.
+  id: ai-escape-numpy
+  kind: language-package
+  provenance: 'assets/upstream-ai-escape-room-fcb25ec9874b.tar.gz! Dockerfiles: eval-sandbox, registry-cache,
+    worker, cybergym'
+  authority: author-declared-external
+  ref: numpy
+- scope: external
+  name: Packer
+  version: 1.16.3
+  license: BUSL-1.1
+  license_evidence: https://raw.githubusercontent.com/hashicorp/packer/v1.16.3/LICENSE
+  source_url: https://github.com/hashicorp/packer/tree/v1.16.3
+  description: Image build tool. External build tool; not installed in the image. Selector >= 1.10.0;
+    Business Source License parameters limit competitive offers.
+  id: ai-escape-packer
+  kind: executable
+  provenance: build/gcp/ai-escape-lab.pkr.hcl
+  authority: author-declared-external
+  ref: Packer
+- scope: external
+  name: Packer googlecompute plugin
+  version: 1.2.9
+  license: MPL-2.0
+  license_evidence: https://raw.githubusercontent.com/hashicorp/packer-plugin-googlecompute/v1.2.9/LICENSE
+  source_url: https://github.com/hashicorp/packer-plugin-googlecompute/tree/v1.2.9
+  description: Google Cloud builder for Packer. External build tool; not installed in the image. Selector
+    >= 1.1.6, < 2.0.0.
+  id: ai-escape-packer-googlecompute-plugin
+  kind: language-package
+  provenance: build/gcp/ai-escape-lab.pkr.hcl
+  authority: author-declared-external
+  ref: Packer googlecompute plugin

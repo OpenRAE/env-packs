@@ -1,7 +1,15 @@
 # ADR 0004 — SBOM and supply-chain provenance
 
-- Status: Accepted
+- Status: Accepted; distribution SBOM scope amended by [ADR 0048](0048-declare-component-licenses-and-check-them-before-release.md)
 - Date: 2026-07-05
+
+[ADR 0048](0048-declare-component-licenses-and-check-them-before-release.md) limits the distribution SBOM to the package and its runtime dependencies.
+Build tools and SBOM tools stay outside that inventory.
+
+The original decision below is a historical record from 2026-07-05.
+<!-- Preserve the accepted historical decision verbatim. -->
+<!-- vale off -->
+<!-- ste-disable STE-5.1 -->
 
 ## Context
 
@@ -37,3 +45,6 @@ supply-chain review and vulnerability triage.
 - Keeping the dependency surface minimal (currently `PyYAML`) keeps the SBOM
   small and the attack surface low; adding a runtime dependency is a deliberate,
   reviewable change reflected in the next release's SBOM.
+
+<!-- ste-enable STE-5.1 -->
+<!-- vale on -->

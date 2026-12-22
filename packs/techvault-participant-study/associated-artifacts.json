@@ -195,7 +195,7 @@
       "uri": "raes-environment-pack:/assets/content/misp-sync-src.tar",
       "checksum": {
         "algorithm": "sha256",
-        "value": "c872e56e963934883190f7fed307116504c39d6771a528852a8b4e27682e8b91"
+        "value": "7a52d5b2be3f02b695ad6859892a8ef0ad1b47b836767e91c7eb04877231a1f6"
       },
       "size_bytes": 3287040,
       "created_at": "2026-08-02T00:00:00Z",
@@ -371,9 +371,9 @@
       "uri": "raes-environment-pack:/assets/content/falco_rules.xml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "b5bfba268ac98b2046322c5b363d628083bf4f935aa56daa2f6264fbf93ffeb4"
+        "value": "0b05bbd7718307b036f466df27bddd1e04a66d8ea3a72add83d43198a858f19b"
       },
-      "size_bytes": 1883,
+      "size_bytes": 1029,
       "created_at": "2026-08-04T00:00:00Z",
       "source": "aptl@9320c7af3d03debdd3d1b558af466f8d7262884c",
       "satisfies_refs": [],
@@ -531,9 +531,9 @@
       "uri": "raes-environment-pack:/docs/provenance-ledger.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "b73de0e6be0c49de66620cf328ccacaed8030fbdf42bf29f889e69d79100fc40"
+        "value": "14c27db6793994ae55bbc32316524b67b2967e5d3c58775f0d4c077e6701c81a"
       },
-      "size_bytes": 3790,
+      "size_bytes": 4127,
       "created_at": "2026-08-02T00:00:00Z",
       "source": "environment-pack-author",
       "satisfies_refs": [],
@@ -563,9 +563,9 @@
       "uri": "raes-environment-pack:/pack.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "28f73894577effa2f8d4268fcce030a046bcbb85566f5845c829cd031d0ad360"
+        "value": "ff897e480e70f95454523cf4977647fd0691a7212fbb185e5aa3a99f47c807ae"
       },
-      "size_bytes": 552,
+      "size_bytes": 596,
       "created_at": "2026-08-02T00:00:00Z",
       "source": "environment-pack-author",
       "satisfies_refs": [],
@@ -595,7 +595,7 @@
       "uri": "raes-environment-pack:/sdl/techvault-participant-study.bindings.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "40ba5dcbbc54590938b83b441ba40d98a75e5309eb2ef6902b61940b96ddab2c"
+        "value": "3a9a158468818d9a2567f878937c1d63db875c527ad57f34b24d3a9ba785c71f"
       },
       "size_bytes": 44611,
       "created_at": "2026-09-13T00:00:00Z",
@@ -627,7 +627,7 @@
       "uri": "raes-environment-pack:/sdl/techvault-participant-study.sdl.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "b3fae489779039ec4462ac15515bdec0dc9faf9db7dbbd69b13cd283f5061998"
+        "value": "602f326d4275f0df3577732f013d4b4f16650033cecb803ed259a3aae28de64b"
       },
       "size_bytes": 164343,
       "created_at": "2026-08-02T00:00:00Z",
@@ -699,7 +699,279 @@
       "satisfies_refs": [],
       "sensitivity": "internal",
       "description": "Exact defensive stdio MCP source packages for the SOC workstation."
+    },
+    "techvault-participant-study-pack-publication-supply-yaml": {
+      "artifact_id": "techvault-participant-study-pack-publication-supply-yaml",
+      "role": "other",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-pack:/publication-supply.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "48cef2b957de91487a93f9b745d7efb9eed1e692743923dfefabfd8f95de14a5"
+      },
+      "size_bytes": 82450,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-APTL-LICENSE-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-APTL-LICENSE-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/APTL-LICENSE.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8f30180984d0ca0dbd3cfd74cab6b1456cb627a8756364d4e563aa1feb301e32"
+      },
+      "size_bytes": 1074,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-Combined-sqlmap-1-9-6-license-texts-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-Combined-sqlmap-1-9-6-license-texts-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/Combined-sqlmap-1.9.6-license-texts.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d61f5d5647599ed8fe9e7721be6cbddbcaa76e38921814e4eb8dc70cec2a60b0"
+      },
+      "size_bytes": 23390,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-LicenseRef-Samba-Microsoft-AD-Schema-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-LicenseRef-Samba-Microsoft-AD-Schema-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/LicenseRef-Samba-Microsoft-AD-Schema.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c3fe20f1c50f1a4cfb3cea1e0dc7aed98e0c14a99cb7633e8bbdcbe1d9997c52"
+      },
+      "size_bytes": 69606,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-NPSL-0-95-nmap-7-95-LICENSE-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-NPSL-0-95-nmap-7-95-LICENSE-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/NPSL-0.95-nmap-7.95-LICENSE.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "9d9a9a763c0e6145172cfe7d8483e23b38ce60b6c79a82e4894242917bdae6d3"
+      },
+      "size_bytes": 29575,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-PACK-LICENSE-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-PACK-LICENSE-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/PACK-LICENSE.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "0a8f7b51ed72c6822959d5fd90fd4b879f8daebf5e6379660ae31dd5ca4d885d"
+      },
+      "size_bytes": 1069,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-RSALv2-redis-7-4-12-LICENSE-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-RSALv2-redis-7-4-12-LICENSE-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/RSALv2-redis-7.4.12-LICENSE.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "abffee3703161c0a6a0cd7f635b2c1ebb3b81bd199e9d18ea89652d678ae4287"
+      },
+      "size_bytes": 37493,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-impacket-0-12-0-LICENSE-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-impacket-0-12-0-LICENSE-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/impacket-0.12.0-LICENSE.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c847171fcd225ebe6a137242d7741a18d29a1bc24fd1c382ca1d57e1ae1d8f00"
+      },
+      "size_bytes": 8376,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-sudo-redblack-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-sudo-redblack-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/sudo-redblack.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "2972a78496575564ee62754aa6c604b3fe2b1865e68584f58343ca0382de464a"
+      },
+      "size_bytes": 1201,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-Samba-notices-original": {
+      "artifact_id": "techvault-participant-study-pack-licenses-Samba-notices-original",
+      "role": "other",
+      "media_type": "application/octet-stream",
+      "uri": "raes-environment-pack:/licenses/Samba-notices.original",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "47b536e3a6104f8a6bdcf7f3518d6561c40fda58073ad97f224d18310a5cdaf0"
+      },
+      "size_bytes": 69516,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-npm-mcp-network-package-lock-json": {
+      "artifact_id": "techvault-participant-study-pack-licenses-npm-mcp-network-package-lock-json",
+      "role": "other",
+      "media_type": "application/json",
+      "uri": "raes-environment-pack:/licenses/npm-mcp-network-package-lock.json",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "79a724c7e3ca779193f26215aadcdb4ec1f35917c32828200e16cf992b27b6e5"
+      },
+      "size_bytes": 85603,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-mariadb-10-11-20-tis620-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-mariadb-10-11-20-tis620-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/mariadb-10.11.20-tis620.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "fc487dd83f6036f0f842bfedacd54bbad5adafbb9ffa4c2d8f0474da0dd94537"
+      },
+      "size_bytes": 1386,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-postgresql-15-18-additional-notices-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-postgresql-15-18-additional-notices-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/postgresql-15.18-additional-notices.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b644d74bfe796dd659bf3f5f87f30f40ce14f816ab2cf41cd3de29e1f161e1ce"
+      },
+      "size_bytes": 4230,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-openldap-2-6-10-notices-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-openldap-2-6-10-notices-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/openldap-2.6.10-notices.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "12aba238adc493f6cf1b00f6d06b2f4678d7709d99c3873856024be9c154ef83"
+      },
+      "size_bytes": 4253,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-hydra-9-5-3-crc32-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-hydra-9-5-3-crc32-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/hydra-9.5-3-crc32.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "079962f3592bd68e41e66a9d871a2457f01c5a9beb1830eb291b3a624697df0d"
+      },
+      "size_bytes": 443,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-postgresql-18-6-additional-notices-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-postgresql-18-6-additional-notices-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/postgresql-18.6-additional-notices.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "79bb717eaa55de7b05c5b2d95ec706c4700d37d256d955a44312e16e4753d825"
+      },
+      "size_bytes": 4227,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "techvault-participant-study-pack-licenses-typescript-5-9-2-other-notices-txt": {
+      "artifact_id": "techvault-participant-study-pack-licenses-typescript-5-9-2-other-notices-txt",
+      "role": "other",
+      "media_type": "text/plain",
+      "uri": "raes-environment-pack:/licenses/typescript-5.9.2-other-notices.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "2a6908e5a8b6ea1901e83aa5da9ca6404a7bf05944df01c4373b721e749b8a51"
+      },
+      "size_bytes": 13525,
+      "created_at": "2026-08-02T00:00:00Z",
+      "source": "environment-pack-author",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
     }
   },
-  "set_digest": "sha256:3208d9ccb0ed9de0c1b30896453cb5e7bd88c158916379e088e2b6c36ae0a460"
+  "set_digest": "sha256:d3228297c07d5fbd2f1a399ffccfcf2fbb18753c2bc1be634431b2fbad318ea6"
 }

@@ -1,0 +1,113 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.workflow-orchestrator-associated-artifacts",
+  "manifest_version": "1.3.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "workflow-orchestrator",
+    "ref_version": null,
+    "ref_digest": "sha256:ae6125f62700b28bc09240df680ac17e552de4d8cf02802e97bd21bcbe2d88fe",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "977efff692f4534d426efc02060779d3552cb632c571c871991b870fc609c84f"
+      },
+      "size_bytes": 475,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.workflow-orchestrator@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e387128eaa9e340edd04e050fabe7a36773c57652ec49863378788a7d0d53231"
+      },
+      "size_bytes": 524,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.workflow-orchestrator@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c748680fe49892c5c687d3262dc0c44e54e318d2e46f2ee5fb4ef21fb099925b"
+      },
+      "size_bytes": 638,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.workflow-orchestrator@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "ce8422c51141690241b68089f1f58249012b48759ccef9d36fc08f78c41706fd"
+      },
+      "size_bytes": 2152,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.workflow-orchestrator@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "72c285176ec2496dca8adcb74c5d523c7aca2c9358569c5c3c5ce3b37d656e20"
+      },
+      "size_bytes": 3512,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.workflow-orchestrator@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "99c53ad051a427dcd5b09efe24e2ca17327e2cf6fab6b0f61bbb0ac37bb983e7"
+      },
+      "size_bytes": 258,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.workflow-orchestrator@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:eaa945bb3788b60e05e9f27b64f110640ff1375aa8c11ca9d9c51c084e21e3b6"
+}

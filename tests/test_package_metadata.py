@@ -15,6 +15,14 @@ import unittest
 import raes_env_packs
 
 
+class LicenseMetadataTests(unittest.TestCase):
+    def test_pep639_license_metadata(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+        self.assertEqual(project["license"], "MIT")
+        self.assertIn("LICENSE", project["license-files"])
+
+
 class VersionTests(unittest.TestCase):
     def test_version_is_a_semver_string(self):
         self.assertIsInstance(raes_env_packs.__version__, str)

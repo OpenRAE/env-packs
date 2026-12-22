@@ -43,6 +43,7 @@ from raes_contracts.associated_artifacts import (
 from raes_contracts.contracts import AssociatedArtifactManifestModel
 from raes_contracts.json_ingress import StrictJsonIngressError
 
+from . import licensing
 from . import _pack_fs, _transactions, validation
 from ._authoring_safety import admit_members
 from .digest import (
@@ -415,6 +416,8 @@ def _validate_component_inventory(
     ):
         if not isinstance(component, dict):
             continue
+        violations.extend(f"{code}:$.component_inventory[{index}]"
+                          for code in licensing.validate_declaration(component))
         scope = component.get("scope")
         authority = component.get("authority")
         if scope in {"shipped", "pinned"} and authority == "author-declared-external":
@@ -623,6 +626,14 @@ def _load_release_document(
     )
     if not isinstance(document, dict) or validate_kit_document(document):
         raise KitError("kit manifest does not satisfy the closed contract")
+    for row in document.get("component_inventory", ()):
+        evidence = row.get("license_evidence")
+        if isinstance(evidence, str) and not licensing.is_https_url(evidence):
+            try:
+                if not _read_member(root_fd, evidence, limits).decode("utf-8").strip():
+                    raise ValueError
+            except (OSError, ValueError, UnicodeError) as exc:
+                raise KitError("component license evidence could not be read") from exc
     return document
 
 

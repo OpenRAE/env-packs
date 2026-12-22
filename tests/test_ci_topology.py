@@ -109,7 +109,7 @@ class AggregateGateTests(unittest.TestCase):
     def test_the_split_actually_happened(self) -> None:
         # Guards against the test passing vacuously on the old single-job file:
         # the mandatory work must be spread across these independent jobs.
-        for name in ("compile", "tests", "audit", "content"):
+        for name in ("compile", "tests", "audit", "content", "licenses"):
             with self.subTest(job=name):
                 self.assertIn(
                     name, self.jobs,
@@ -190,6 +190,65 @@ class AggregateGateTests(unittest.TestCase):
                         f"the gate must block merge when `{failed}` is "
                         f"'{bad or 'empty'}' (only 'success' is a pass, ADR 0029)",
                     )
+
+
+class LicenseJobTests(unittest.TestCase):
+    """Both license policies and the real locked closure gate every CI event."""
+
+    def test_license_checks_use_built_distributions_and_locked_wheels(self) -> None:
+        job = _jobs().get("licenses", {})
+        body = _runs(job)
+        commands = (
+            "python tools/check_licenses.py content",
+            "python -m build --no-isolation",
+            "pip download --require-hashes --no-deps --only-binary :all:",
+            "python tools/check_licenses.py distribution",
+        )
+        for command in commands:
+            self.assertIn(command, body)
+        self.assertLess(body.index(commands[1]), body.index(commands[3]))
+        self.assertLess(body.index(commands[2]), body.index(commands[3]))
+        for flag in ("--wheel", "--sdist", "--wheels"):
+            self.assertIn(flag, body)
+        setup = next(s for s in _steps(job) if "actions/setup-python@" in s.get("uses", ""))
+        self.assertEqual(setup["with"]["python-version"], "3.14")
+
+    def test_locked_closure_test_has_the_downloaded_wheels(self) -> None:
+        job = _jobs().get("licenses", {})
+        body = _runs(job)
+        self.assertIn("test_locked_runtime_closure_passes", body)
+        self.assertIn('--dest "$RAES_LICENSE_WHEELS"', body)
+        self.assertIn('--wheels "$RAES_LICENSE_WHEELS"', body)
+        for step in _steps(job):
+            self.assertNotIn("if", step)
+            self.assertNotIn("continue-on-error", step)
+            run = step.get("run", "")
+            if "RAES_LICENSE_WHEELS" in run or "test_locked_runtime_closure_passes" in run:
+                # runner.temp is available in step env, but not job env.
+                self.assertEqual(
+                    step.get("env", {}).get("RAES_LICENSE_WHEELS"),
+                    "${{ runner.temp }}/license-wheels",
+                )
+
+    def test_licenses_are_required_for_pull_requests_forks_and_merge_groups(self) -> None:
+        data = _load()
+        triggers = data.get("on") or data.get(True)
+        self.assertIn("pull_request", triggers)
+        self.assertIn("merge_group", triggers)
+        jobs = data["jobs"]
+        self.assertIn("licenses", _needs(jobs["verify"]))
+        self.assertNotIn("if", jobs["licenses"])
+        self.assertNotIn("continue-on-error", jobs["licenses"])
+        self.assertIn("licenses", _job_env_map(_guard_step(jobs["verify"])))
+
+    def test_license_policy_and_release_guards_join_policy_command(self) -> None:
+        config = yaml.safe_load((_ROOT / ".ground-control.yaml").read_text(encoding="utf-8"))
+        command = config["workflow"]["policy_command"]
+        for module in ("tests.test_licensing", "tests.test_license_policy",
+                       "tests.test_distribution_sbom", "tests.test_release_license_gate",
+                       "tests.test_release_tag_gate", "tests.test_ci_topology"):
+            with self.subTest(module=module):
+                self.assertIn(module, command.split())
 
 
 class JobIndependenceTests(unittest.TestCase):
@@ -341,7 +400,7 @@ class CachingTests(unittest.TestCase):
         self.jobs = _jobs()
 
     def test_installing_jobs_cache_pip_keyed_on_locks(self) -> None:
-        for name in ("tests", "audit", "content"):
+        for name in ("tests", "audit", "content", "licenses"):
             job = self.jobs[name]
             setups = [
                 s for s in _steps(job)

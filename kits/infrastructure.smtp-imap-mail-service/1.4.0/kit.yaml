@@ -1,0 +1,71 @@
+schema_version: environment-pack-kit/v1
+id: infrastructure.smtp-imap-mail-service
+version: 1.4.0
+title: SMTP/IMAP mail service
+summary: Reusable smtp/imap mail service with domain-specific configuration, declared
+  service surfaces, seeded objects, and pack-local integration material.
+concern: network-shared
+released_at: '2026-12-22T00:00:00Z'
+module:
+  path: module.sdl.yaml
+assets:
+- source: assets/integration.md
+  target: assets/kits/smtp-imap-mail-service/integration.md
+  visibility: operator
+  artifact_id: integration-material
+- source: assets/seed.yaml
+  target: assets/kits/smtp-imap-mail-service/seed.yaml
+  visibility: operator
+  artifact_id: seed-profile
+resources:
+  cpu_cores: 2
+  memory_mib: 2048
+  storage_mib: 4096
+  notes: Planning estimates only; realization sizing remains backend-owned.
+prerequisites: []
+limitations:
+- Declares static infrastructure, seeded state, and integration surfaces only.
+- Does not claim launch, readiness, traffic attachment, credential delivery, or runtime
+  evidence.
+- No mandatory external authoring prerequisite; connect exported surfaces at the pack
+  composition root as needed.
+- Component declarations cover the named examined products, not complete images or
+  their dependency closure. Image redistribution requires the SBOM of the selected
+  image.
+license:
+  expression: MIT
+  redistribution: open
+  attribution: OpenRAE contributors
+tests:
+- path: tests/composition.yaml
+  kind: validate
+- path: tests/composition.yaml
+  kind: parameter-variation
+- path: tests/composition.yaml
+  kind: multi-kit
+component_inventory:
+- ref: /nodes/mail/source
+  scope: unresolved
+  authority: raes-source
+  name: postfix
+  version: 3.11.8
+  license: (EPL-2.0 OR IPL-1.0) AND BSD-4-Clause-UC AND LicenseRef-Postfix-TLS
+  license_evidence: licenses/postfix-3.11.8-TLS_LICENSE.txt
+  source_url: https://github.com/vdukhovni/postfix/archive/refs/tags/v3.11.8.tar.gz
+  description: RAES carries the declared mail-server stable source; immutable artifact
+    selection remains unresolved until pack publication. The kit names the neutral
+    product "mail-server"; its engine setting is postfix-dovecot. The URL is a git
+    mirror of the official releases. LicenseRef-Postfix-TLS is the TLS_LICENSE file
+    of the release.
+- ref: /nodes/mail/source
+  scope: unresolved
+  authority: raes-source
+  name: dovecot
+  version: 2.4.5
+  license: LGPL-2.1-only AND Apache-2.0 AND BSD-3-Clause AND MIT AND Unicode-3.0
+  license_evidence: https://raw.githubusercontent.com/dovecot/core/2.4.5/COPYING
+  source_url: https://github.com/dovecot/core/archive/refs/tags/2.4.5.tar.gz
+  description: RAES carries the declared mail-server stable source; immutable artifact
+    selection remains unresolved until pack publication. COPYING says "LGPLv2.1" with
+    no later-version option.
+associated_artifact_manifest: associated-artifacts.json

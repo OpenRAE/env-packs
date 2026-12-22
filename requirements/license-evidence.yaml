@@ -1,0 +1,229 @@
+# Reviewed CPython 3.14 Linux x86-64 wheels; records bind exact wheel bytes.
+# Only missing license metadata and native/SBOM coverage exceptions have records.
+schema_version: license-evidence/v1
+records:
+- name: blake3
+  version: 1.0.11
+  sha256: 1664f6c19fcba54924b04599930ade0e955d1320bb4a31235d5a818ff18a86ad
+  evidence_url: https://files.pythonhosted.org/packages/99/75/c913c7e1b5e66d77c165f333a72781695676a8a66613e19b7d4ecee26b5f/blake3-1.0.11-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+  review: Examined METADATA, the complete wheel LICENSE and blake3.cyclonedx.json, including metadata.component
+    and its nested binary target. The target blake3 1.0.11 lacks a license; the wheel LICENSE expressly
+    offers CC0 1.0 or Apache License 2.0 and contains both complete texts. All 29 top-level SBOM components
+    have license expressions. No .libs directory or nested archive.
+  components:
+  - name: blake3
+    version: 1.0.11
+    license: CC0-1.0 OR Apache-2.0
+    evidence_url: https://files.pythonhosted.org/packages/99/75/c913c7e1b5e66d77c165f333a72781695676a8a66613e19b7d4ecee26b5f/blake3-1.0.11-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+- name: cffi
+  version: 2.1.1
+  sha256: b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96
+  evidence_url: https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  review: Examined METADATA (MIT-0), the wheel LICENSE, _cffi_backend ELF dependencies and symbols, and
+    cffi-2.1.1 sdist setup.py and src/c headers. The backend contains ffi symbols and has no DT_NEEDED
+    entry for libffi. Bundled libffi ffi.h and ffi.c headers grant MIT terms; the exact Linux static libffi
+    version is not exposed and is null. The sdist also contains Windows-only libffi sources (2.00-beta
+    and ARM64 3.4.2); neither is asserted as the Linux version. src/c/malloc_closure.h credits CPython;
+    the supplied root LICENSE declares MIT-0 except where a file states other terms. No embedded SBOM,
+    .libs directory or nested archive.
+  components:
+  - name: libffi
+    version: null
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz
+- name: cryptography
+  version: 50.0.2
+  sha256: 9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079
+  evidence_url: https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl
+  review: Examined METADATA, all three wheel license files, both .dist-info/sboms JSON files and _rust.abi3.so
+    ELF dependencies and strings. sbom.json names openssl 4.0.3 but omits its license; the binary says
+    OpenSSL 4.0.3 29 Sep 2026. The supplied openssl-LICENSE.txt contains Apache License 2.0. cryptography-rust.cyclonedx.json
+    supplies 39 component licenses, including self_cell 1.3.0 as Apache-2.0 OR GPL-2.0-only; that expression
+    is retained in the embedded SBOM. The metadata.component binary target cryptography_rust 0.50.2 lacks
+    a license; the examined wheel dual-license texts supply it. No .libs directory or nested archive.
+  components:
+  - name: openssl
+    version: 4.0.3
+    license: Apache-2.0
+    evidence_url: https://github.com/openssl/openssl/blob/openssl-4.0.3/LICENSE.txt
+  - name: cryptography_rust
+    version: 0.50.2
+    license: Apache-2.0 OR BSD-3-Clause
+    evidence_url: https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl
+- name: defusedxml
+  version: 0.7.1
+  sha256: a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
+  license: PSF-2.0
+  evidence_url: https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl
+  review: 'METADATA has License: PSFL, which is not an SPDX identifier. Examined defusedxml-0.7.1.dist-info/LICENSE
+    and the identical sdist LICENSE: Python Software Foundation License Version 2. No native libraries,
+    embedded SBOM, .libs directory or nested archive.'
+- name: httptools
+  version: 0.9.0
+  sha256: 18d800aaa2d6bff7d889df810d1b19a5fde72b1f6c0ca96e8d9f28a692fe5460
+  evidence_url: https://files.pythonhosted.org/packages/72/04/4ecb7251a6c55bef61b157bb93fd44678943c35702a5966e4d5ebda2d450/httptools-0.9.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+  review: Examined METADATA, the wheel MIT notices for httptools, http-parser and llhttp, both native
+    parser ELF files, and the 0.9.0 sdist setup.py and vendor source headers. setup.py compiles vendor/llhttp/src/{api,http,llhttp}.c
+    and vendor/http-parser/http_parser.c; their bundled headers identify llhttp 9.4.3 and http-parser
+    2.9.4. The ELF files contain their symbols and have no DT_NEEDED entry for either library. No embedded
+    SBOM, .libs directory or nested archive.
+  components:
+  - name: llhttp
+    version: 9.4.3
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/3a/ec/deed52912ab7ca6c0b12859330c571c60c61d7267b341b28951fcbf13694/httptools-0.9.0.tar.gz
+  - name: http-parser
+    version: 2.9.4
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/3a/ec/deed52912ab7ca6c0b12859330c571c60c61d7267b341b28951fcbf13694/httptools-0.9.0.tar.gz
+- name: markdown-it-py
+  version: 4.2.0
+  sha256: 9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a
+  license: MIT
+  evidence_url: https://files.pythonhosted.org/packages/b3/81/4da04ced5a082363ecfa159c010d200ecbd959ae410c10c0264a38cac0f5/markdown_it_py-4.2.0-py3-none-any.whl
+  review: METADATA has no valid license expression. Examined wheel licenses/LICENSE and licenses/LICENSE.markdown-it
+    and the matching 4.2.0 sdist files; both contain MIT grants with their separate copyright notices.
+    No native libraries, embedded SBOM, .libs directory or nested archive.
+- name: mdurl
+  version: 0.1.2
+  sha256: 84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8
+  license: MIT
+  evidence_url: https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl
+  review: METADATA has no valid license expression. Examined mdurl-0.1.2.dist-info/LICENSE and the matching
+    sdist LICENSE, including the Vitaly Puzrin, Alex Kocharin, Taneli Hukkinen and Joyent notices; both
+    portions contain MIT grants. No native libraries, embedded SBOM, .libs directory or nested archive.
+- name: pydantic-core
+  version: 2.50.1
+  sha256: 42b54c2c90ad348b5e3a85e03e715d572c1fde357ef104cdfe3b03b697a404ea
+  evidence_url: https://files.pythonhosted.org/packages/45/35/38f6d6564fae57d9b12e5676dfa947e0e7d5c46dbeaa7eb3352261d6d299/pydantic_core-2.50.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+  review: Examined METADATA, the wheel MIT LICENSE and pydantic-core.cyclonedx.json, including metadata.component
+    and its nested binary target. The target _pydantic_core 2.50.1 has no license; the examined project
+    license supplies MIT. All 99 top-level components have expressions, including r-efi 5.2.0 as MIT OR
+    Apache-2.0 OR LGPL-2.1-or-later; that expression remains in the embedded SBOM. No .libs directory
+    or nested archive.
+  components:
+  - name: _pydantic_core
+    version: 2.50.1
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/45/35/38f6d6564fae57d9b12e5676dfa947e0e7d5c46dbeaa7eb3352261d6d299/pydantic_core-2.50.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+- name: pyyaml
+  version: 6.0.3
+  sha256: c458b6d084f9b935061bc36216e8a69a7e293a2f1e68bf956dcd9e6cbcd143f5
+  evidence_url: https://files.pythonhosted.org/packages/88/f9/16491d7ed2a919954993e48aa941b200f38040928474c9e85ea9e64222c3/pyyaml-6.0.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  review: Examined METADATA (MIT), the wheel LICENSE and the _yaml ELF file, which contains the libyaml
+    parser symbols and the version 0.2.5. The libyaml 0.2.5 License file grants MIT terms. The release
+    source files in src and include state no other terms. No embedded SBOM, .libs directory or nested
+    archive.
+  components:
+  - name: libyaml
+    version: 0.2.5
+    license: MIT
+    evidence_url: https://raw.githubusercontent.com/yaml/libyaml/0.2.5/License
+- name: raes
+  version: 11.0.0
+  sha256: 8c6b6adfbf63c2ea31cb1af525e2ba1aaeb72a68ed4dd54608737901b2ba73f8
+  license: MIT AND Apache-2.0
+  evidence_url: https://github.com/OpenRAE/rae/blob/5521be68322a9ca58e3efb33339e78d8513f5722/LICENSE
+  review: 'METADATA has no license expression and the wheel omits the project LICENSE. Matched the supplied
+    PyPI provenance statement subject and SHA-256 to this wheel; the publisher is OpenRAE/rae and the
+    certificate records revision 5521be68322a9ca58e3efb33339e78d8513f5722. Examined the supplied LICENSE
+    from that revision: MIT, SHA-256 fa51e511ad8df1c0a68f50872e220a4d5e7afe1b4fa97a39d652d93b7ece262c.
+    Also examined bundled THIRD_PARTY_NOTICES.md (MIT notices). The MITRE ATLAS tactic data states Apache-2.0. The MITRE ATT&CK tactic data is not software; its license_notice and license_url name the MITRE ATT&CK terms of use, which this software expression does not cover. This review parses supplied provenance and does not
+    independently verify its signature. No native libraries, embedded SBOM, .libs directory or nested
+    archive.'
+- name: rfc8785
+  version: 0.1.4
+  sha256: 520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+  license: Apache-2.0
+  evidence_url: https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl
+  review: 'METADATA has no valid license expression. Examined rfc8785-0.1.4.dist-info/LICENSE and the
+    matching sdist LICENSE: Apache License Version 2.0. No native libraries, embedded SBOM, .libs directory
+    or nested archive.'
+- name: rpds-py
+  version: 2026.9.1
+  sha256: eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd
+  evidence_url: https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+  review: Examined METADATA, the wheel MIT LICENSE and rpds-py.cyclonedx.json, including metadata.component
+    and its nested binary target. The main rpds-py 2026.9.1 and binary target rpds 2026.9.1 lack licenses;
+    the examined wheel project license supplies MIT for both. The separate dependency rpds 1.2.1 already
+    has MIT in the SBOM. All 17 top-level components have license expressions. No .libs directory or nested
+    archive.
+  components:
+  - name: rpds-py
+    version: 2026.9.1
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+  - name: rpds
+    version: 2026.9.1
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+- name: semantic-version
+  version: 2.10.0
+  sha256: de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177
+  license: BSD-2-Clause
+  evidence_url: https://files.pythonhosted.org/packages/6a/23/8146aad7d88f4fcb3a6218f41a60f6c2d4e3a72de72da1825dc7c8f7877c/semantic_version-2.10.0-py2.py3-none-any.whl
+  review: 'METADATA says BSD, which does not identify an SPDX license. Examined semantic_version-2.10.0.dist-info/LICENSE
+    and the matching sdist LICENSE: two redistribution conditions, without a non-endorsement clause (BSD-2-Clause).
+    No native libraries, embedded SBOM, .libs directory or nested archive.'
+- name: shellingham
+  version: 1.5.4
+  sha256: 7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686
+  license: ISC
+  evidence_url: https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl
+  review: 'METADATA says ISC License, which is not a valid SPDX expression. Examined shellingham-1.5.4.dist-info/LICENSE
+    and the matching sdist LICENSE: ISC permission and disclaimer, copyright Tzu-ping Chung. No native
+    libraries, embedded SBOM, .libs directory or nested archive.'
+- name: uvloop
+  version: 0.23.0
+  sha256: 31e0cf90bc8fd88784f6802cdba968a51fb1aec1cc3feec74d862b2d371d1330
+  license: MIT OR Apache-2.0
+  evidence_url: https://files.pythonhosted.org/packages/1e/20/57d63c44d32326878fcad5c63854afc9deb394ed95673c1b1a429178c79d/uvloop-0.23.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  review: Examined wheel METADATA (MIT License), LICENSE-MIT, LICENSE-APACHE, the native ELF dependencies
+    and strings, and the 0.23.0 sdist README dual-license statement, vendor/libuv LICENSE, LICENSE-extra
+    and native file headers. Both the binary and include/uv/version.h identify libuv 1.52.1. tree.h has
+    BSD-2-Clause terms; src/inet.c, src/idna.c and src/queue.h have ISC terms. Sdist-only libuv build
+    scripts contain GPL-2.0-or-later or GPL-3.0-or-later grants with exceptions, and LICENSE-docs is CC-BY-4.0;
+    those files are absent from this wheel and are not licensed as MIT here. No embedded SBOM, .libs directory
+    or nested archive.
+  components:
+  - name: libuv
+    version: 1.52.1
+    license: MIT AND BSD-2-Clause AND ISC
+    evidence_url: https://files.pythonhosted.org/packages/fa/42/02c739ce85fb2ee8d99212c61417da8140c6b87e9d97c430bea520d76044/uvloop-0.23.0.tar.gz
+- name: watchfiles
+  version: 1.3.0
+  sha256: b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1
+  evidence_url: https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+  review: Examined METADATA, the wheel MIT LICENSE and watchfiles_rust_notify.cyclonedx.json, including
+    metadata.component and its nested binary target. The target _rust_notify 1.3.0 lacks a license; the
+    examined project license supplies MIT. All 26 top-level components have license expressions. No .libs
+    directory or nested archive.
+  components:
+  - name: _rust_notify
+    version: 1.3.0
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+- name: websockets
+  version: '17.3'
+  sha256: 8dbb3862aa649de95660b6337d97101977f160b5b354d07b82fe309874d2c8bc
+  evidence_url: https://files.pythonhosted.org/packages/eb/8f/46e4030947f5590cb61832901f44a3edb07ef8d1e27f6c06b42c5f1c4d33/websockets-17.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+  review: Examined METADATA and the wheel BSD-3-Clause LICENSE, speedups ELF dependencies, and the 17.3
+    sdist setup.py and complete src/websockets/speedups.c. The extension is built from that single project
+    source, uses Python and standard/SIMD headers, and has no bundled third-party native library. No embedded
+    SBOM, .libs directory or nested archive.
+  components: []
+- name: z3-solver
+  version: 4.16.0.0
+  sha256: afae2551f795670f0522cfce82132d129c408a2694adff71eb01ba0f2ece44f9
+  license: MIT
+  evidence_url: https://files.pythonhosted.org/packages/93/3b/2b714c40ef2ecf6d8aa080056b9c24a77fe4ca2c83abd83e9c93d34212ac/z3_solver-4.16.0.0.tar.gz
+  review: METADATA says MIT License, which is not a valid SPDX expression, and the wheel contains no license
+    file. Examined the matching 4.16.0.0 sdist core/LICENSE.txt (MIT), core/scripts/VERSION.txt, core/src
+    native file headers and setup.py. The two bundled libz3 ELF files are byte-identical, report version
+    4.16.0.0 and SONAME libz3.so.4.16. setup.py disables GMP; ELF dependencies include only platform libraries
+    and no GMP. No separate .libs directory, embedded SBOM or nested archive.
+  components:
+  - name: z3
+    version: 4.16.0.0
+    license: MIT
+    evidence_url: https://files.pythonhosted.org/packages/93/3b/2b714c40ef2ecf6d8aa080056b9c24a77fe4ca2c83abd83e9c93d34212ac/z3_solver-4.16.0.0.tar.gz

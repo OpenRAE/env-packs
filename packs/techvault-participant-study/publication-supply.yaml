@@ -1,0 +1,1609 @@
+schema_version: environment-pack-publication-supply/v1
+component_boundary:
+- scope: external
+  name: Wazuh manager
+  version: 4.12.0
+  license: GPL-2.0-only AND BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-only
+  license_evidence: https://raw.githubusercontent.com/wazuh/wazuh/v4.12.0/LICENSE
+  description: 'Security monitoring manager. Upstream conflict: wazuh-analysisd combines files marked
+    GPL version 2 only with files marked version 3 only, and those terms are not compatible. LICENSE adds
+    an OpenSSL linking permission, and says that its terms also cover decoders and rules.'
+  kind: executable
+  id: component-0-wazuh-manager
+  authority: author-declared-external
+  ref: Wazuh manager
+  source_url: https://github.com/wazuh/wazuh/tree/v4.12.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Wazuh agent
+  version: 4.12.0
+  license: GPL-2.0-only AND BSD-3-Clause AND GPL-2.0-or-later
+  license_evidence: https://raw.githubusercontent.com/wazuh/wazuh/v4.12.0/LICENSE
+  description: Endpoint log and event agent. Same source as the manager. The GPL-3.0-only files are all
+    in src/analysisd, which the agent does not contain, so the expression omits GPL-3.0-only. The Windows
+    installer scripts (GPL version 3 or later) are not in the Linux agent.
+  kind: executable
+  id: component-1-wazuh-agent
+  authority: author-declared-external
+  ref: Wazuh agent
+  source_url: https://github.com/wazuh/wazuh/tree/v4.12.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Filebeat OSS for Wazuh
+  version: 7.10.2
+  license: Apache-2.0 AND BSD-3-Clause AND GPL-2.0-only
+  license_evidence: https://raw.githubusercontent.com/elastic/beats/v7.10.2/LICENSE.txt
+  description: Forwarder that ships manager alerts to the indexer. The product build also bundles third-party
+    components that this entry does not list. NOTICE.txt lists them; it names MPL-2.0 and EPL-1.0 parts
+    and no GPL or LGPL part. x-pack uses the Elastic License and is not in the OSS build. The SDL names
+    no Filebeat version; the Wazuh 4.12 installation guide installs 7.10.2.
+  kind: executable
+  id: component-2-filebeat-oss-for-wazuh
+  authority: author-declared-external
+  ref: Filebeat OSS for Wazuh
+  source_url: https://github.com/elastic/beats/tree/v7.10.2
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Wazuh indexer
+  version: 4.12.0
+  license: Apache-2.0 AND GPL-2.0-only AND MIT AND SunPro
+  license_evidence: https://raw.githubusercontent.com/wazuh/wazuh-indexer/v4.12.0/LICENSE.txt
+  description: OpenSearch distribution that stores alerts. The product build also bundles third-party
+    components that this entry does not list.
+  kind: executable
+  id: component-3-wazuh-indexer
+  authority: author-declared-external
+  ref: Wazuh indexer
+  source_url: https://github.com/wazuh/wazuh-indexer/tree/v4.12.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Wazuh dashboard
+  version: 4.12.0
+  license: Apache-2.0 AND BSD-3-Clause AND GPL-2.0-or-later AND MIT AND OFL-1.1
+  license_evidence: https://raw.githubusercontent.com/wazuh/wazuh-dashboard/v4.12.0/LICENSE.txt
+  description: 'Web console with the Wazuh plugins. The product combines three repositories at v4.12.0;
+    source_url is the core one. Also needed: https://github.com/wazuh/wazuh-dashboard-plugins and https://github.com/wazuh/wazuh-security-dashboards-plugin
+    . Package scripts say GPL version 2. The SDL gives no separate version; 4.12.0 matches the manager.'
+  kind: executable
+  id: component-4-wazuh-dashboard
+  authority: author-declared-external
+  ref: Wazuh dashboard
+  source_url: https://github.com/wazuh/wazuh-dashboard/tree/v4.12.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Suricata
+  version: 7.0.17
+  license: GPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND LGPL-2.1-only AND MIT
+  license_evidence: https://raw.githubusercontent.com/OISF/suricata/suricata-7.0.17/LICENSE
+  description: Network intrusion detection engine and the rules in its release. Selector "7.0"; 7.0.17
+    is the newest matching release. The release archive adds libhtp 0.5.53 and suricata-update 1.3.8 (GPL-2.0-only).
+    It also has the Python license for a bundled argparse copy, and contrib/suri-graphite (GPL version
+    3), which "make install" does not install.
+  kind: executable
+  id: component-5-suricata
+  authority: author-declared-external
+  ref: Suricata
+  source_url: https://www.openinfosecfoundation.org/download/suricata-7.0.17.tar.gz
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: MISP
+  version: 2.5.50
+  license: AGPL-3.0-only AND 0BSD AND AGPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause
+    AND CC-BY-3.0 AND CC-BY-4.0 AND CC-BY-SA-4.0 AND CC0-1.0 AND MIT AND OFL-1.1
+  license_evidence: https://raw.githubusercontent.com/MISP/MISP/v2.5.50/LICENSE
+  description: Threat intelligence platform. The entry covers the tagged source and the 18 submodules
+    that it pins, because the installation needs them. The taxonomy, galaxy, object, and workflow files
+    give a choice of CC0-1.0 or BSD-2-Clause; the notice lists give a choice of GFDL-1.3 or CC-BY-SA-4.0.
+    The expression already satisfies each choice. PHP packages from Composer are not listed.
+  kind: executable
+  id: component-6-misp
+  authority: author-declared-external
+  ref: MISP
+  source_url: https://github.com/MISP/MISP/tree/v2.5.50
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: MariaDB Server
+  version: 10.11.20
+  license: GPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND Info-ZIP AND LGPL-2.0-only AND
+    LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Zlib AND dtoa AND LicenseRef-MariaDB-TIS620
+  license_evidence: licenses/mariadb-10.11.20-tis620.txt
+  description: Database for MISP. Selector 10.11; 10.11.20 is the newest matching release. The entry covers the
+    server tree and the libmariadb and wsrep-lib submodules. It omits the RocksDB, ColumnStore, libmarias3, and
+    wolfSSL submodules. RocksDB, ColumnStore, and libmarias3 build separate plugin packages. wolfSSL (GPL version
+    3 or later) is an alternative to OpenSSL, and debian/control uses libssl-dev. LicenseRef-MariaDB-TIS620 is the
+    notice of the Thai character set files.
+  kind: executable
+  id: component-7-mariadb-server
+  authority: author-declared-external
+  ref: MariaDB Server
+  source_url: https://github.com/MariaDB/server/tree/mariadb-10.11.20
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Redis
+  version: 7.4.12
+  license: (LicenseRef-RSALv2 OR SSPL-1.0) AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT
+  license_evidence: licenses/RSALv2-redis-7.4.12-LICENSE.txt
+  description: Cache for MISP. Bundled deps/ (jemalloc, lua, linenoise, fpconv, hiredis, hdr_histogram)
+    have their own permissive licenses, one of them BSL-1.0. Selector "7"; 7.4.12 is the newest matching
+    release. Redis 7.2 and earlier use BSD-3-Clause.
+  kind: executable
+  id: component-8-redis
+  authority: author-declared-external
+  ref: Redis
+  source_url: https://github.com/redis/redis/tree/7.4.12
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Shuffle backend
+  version: 2.2.0
+  license: AGPL-3.0-only AND MIT
+  license_evidence: https://raw.githubusercontent.com/Shuffle/Shuffle/v2.2.0/LICENSE
+  description: 'Workflow automation backend. Judgment: no statement says "or later", so AGPL-3.0-only.
+    The SDL says "unversioned"; v2.2.0 is the examined release from the design. The product build also
+    bundles third-party components that this entry does not list.'
+  kind: executable
+  id: component-9-shuffle-backend
+  authority: author-declared-external
+  ref: Shuffle backend
+  source_url: https://github.com/Shuffle/Shuffle/tree/v2.2.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Shuffle frontend
+  version: 2.2.0
+  license: AGPL-3.0-only AND MIT
+  license_evidence: https://raw.githubusercontent.com/Shuffle/Shuffle/v2.2.0/LICENSE
+  description: 'Workflow automation web interface. Judgment: no statement says "or later", so AGPL-3.0-only.
+    The SDL says "unversioned"; v2.2.0 is the examined release from the design. The product build also
+    bundles third-party components that this entry does not list.'
+  kind: executable
+  id: component-10-shuffle-frontend
+  authority: author-declared-external
+  ref: Shuffle frontend
+  source_url: https://github.com/Shuffle/Shuffle/tree/v2.2.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Shuffle Orborus
+  version: 2.2.0
+  license: AGPL-3.0-only
+  license_evidence: https://raw.githubusercontent.com/Shuffle/Shuffle/v2.2.0/LICENSE
+  description: 'Workflow execution coordinator. Judgment: no statement says "or later", so AGPL-3.0-only.
+    The SDL says "unversioned"; v2.2.0 is the examined release from the design. At v2.2.0 the Orborus
+    source is in this repository and holds no MIT part.'
+  kind: executable
+  id: component-11-shuffle-orborus
+  authority: author-declared-external
+  ref: Shuffle Orborus
+  source_url: https://github.com/Shuffle/Shuffle/tree/v2.2.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: pinned
+  name: Shuffle worker image
+  version: 2.2.0
+  license: AGPL-3.0-only
+  license_evidence: https://raw.githubusercontent.com/Shuffle/Shuffle/v2.2.0/LICENSE
+  description: 'Workflow worker that Orborus starts. Judgment: no statement says "or later", so AGPL-3.0-only.
+    The SDL says "unversioned"; v2.2.0 is the examined release from the design. The worker directory holds
+    no MIT part. No record links the image digest to a source tag. The row declares the product, not the
+    other image contents.'
+  kind: container-image
+  id: component-12-shuffle-worker-image
+  authority: raes-source
+  ref: ghcr.io/shuffle/shuffle-worker@sha256:fd0d420a5e0cd41f3979335e51912e8dd423e7ce540d1dfa24efdc98fb6071bd
+  digest: sha256:fd0d420a5e0cd41f3979335e51912e8dd423e7ce540d1dfa24efdc98fb6071bd
+  source_url: https://github.com/Shuffle/Shuffle/tree/v2.2.0/functions/onprem/worker
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: pinned
+  name: Shuffle HTTP app image
+  version: 1.4.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Shuffle/python-apps/1fc3c863ec1d8c6c4b3fda2498c4b04bcc33f7e3/LICENSE
+  description: Workflow app that sends HTTP requests. The image also holds Alpine 3.22.2, Python 3.10.18,
+    and the Shuffle SDK. The row declares the product, not the other image contents.
+  kind: container-image
+  id: component-13-shuffle-http-app-image
+  authority: raes-source
+  ref: frikky/shuffle:http_1.4.0@sha256:0f6f6a686205cdb1f589feb39b3ed7fb8ae715406ae4a626b2e7657e2551e00c
+  digest: sha256:0f6f6a686205cdb1f589feb39b3ed7fb8ae715406ae4a626b2e7657e2551e00c
+  source_url: https://github.com/Shuffle/python-apps/tree/1fc3c863ec1d8c6c4b3fda2498c4b04bcc33f7e3/http/1.4.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Docker Engine
+  version: 29.10.2
+  license: Apache-2.0 AND BSD-3-Clause AND MIT
+  license_evidence: https://raw.githubusercontent.com/moby/moby/docker-v29.10.2/LICENSE
+  description: Container engine behind the Shuffle control interface. The product build also bundles third-party
+    components that this entry does not list. They are in vendor/. The SDL gives no version; this is the
+    newest upstream release.
+  kind: executable
+  id: component-14-docker-engine
+  authority: author-declared-external
+  ref: Docker Engine
+  source_url: https://github.com/moby/moby/tree/docker-v29.10.2
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: OpenSearch
+  version: 2.14.0
+  license: Apache-2.0 AND MIT AND SunPro
+  license_evidence: https://raw.githubusercontent.com/opensearch-project/OpenSearch/2.14.0/LICENSE.txt
+  description: Data store for Shuffle. The product build also bundles third-party components that this
+    entry does not list.
+  kind: executable
+  id: component-15-opensearch
+  authority: author-declared-external
+  ref: OpenSearch
+  source_url: https://github.com/opensearch-project/OpenSearch/tree/2.14.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Node.js
+  version: 22.24.0
+  license: MIT AND Apache-2.0 AND Artistic-2.0 AND BlueOak-1.0.0 AND BSD-2-Clause AND BSD-3-Clause AND
+    ISC AND Zlib AND Unicode-3.0 AND ICU AND NAIST-2003 AND (CC0-1.0 OR BSD-2-Clause) AND MPL-2.0 AND
+    SunPro
+  license_evidence: https://raw.githubusercontent.com/nodejs/node/v22.24.0/LICENSE
+  description: Runtime for the MCP servers. Selector "22". SipHash and time zone data are public domain
+    in LICENSE and have no license identifier. The expression omits test and build tools.
+  kind: executable
+  id: component-16-node-js
+  authority: author-declared-external
+  ref: Node.js
+  source_url: https://github.com/nodejs/node/tree/v22.24.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3-pip
+  version: 25.1.1+dfsg-1
+  license: MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MPL-2.0 AND Python-2.0.1 AND (Apache-2.0
+    OR BSD-2-Clause)
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/p/python-pip/python-pip_25.1.1+dfsg-1_copyright
+  description: Python package installer.
+  kind: executable
+  id: component-17-python3-pip-debian-trixie
+  authority: author-declared-external
+  ref: product:python3-pip (Debian trixie)
+  source_url: https://snapshot.debian.org/package/python-pip/25.1.1%2Bdfsg-1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3-flask
+  version: 3.1.1-1+deb13u1
+  license: BSD-3-Clause
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/f/flask/flask_3.1.1-1+deb13u1_copyright
+  description: Web framework.
+  kind: language-package
+  id: component-18-python3-flask-debian-trixie
+  authority: author-declared-external
+  ref: product:python3-flask (Debian trixie)
+  source_url: https://snapshot.debian.org/package/flask/3.1.1-1%2Bdeb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3-gunicorn
+  version: 23.0.0-1
+  license: MIT
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/g/gunicorn/gunicorn_23.0.0-1_copyright
+  description: Python web server.
+  kind: executable
+  id: component-19-python3-gunicorn-debian-trixie
+  authority: author-declared-external
+  ref: product:python3-gunicorn (Debian trixie)
+  source_url: https://snapshot.debian.org/package/gunicorn/23.0.0-1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3-psycopg2
+  version: 2.9.10-1+b1
+  license: LGPL-3.0-or-later
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/p/psycopg2/psycopg2_2.9.10-1_copyright
+  description: PostgreSQL client library. The OpenSSL permission only adds rights.
+  kind: language-package
+  id: component-20-python3-psycopg2-debian-trixie
+  authority: author-declared-external
+  ref: product:python3-psycopg2 (Debian trixie)
+  source_url: https://snapshot.debian.org/package/psycopg2/2.9.10-1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3-jwt
+  version: 2.10.1-2+deb13u1
+  license: MIT
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/p/pyjwt/pyjwt_2.10.1-2+deb13u1_copyright
+  description: JSON Web Token library.
+  kind: language-package
+  id: component-21-python3-jwt-debian-trixie
+  authority: author-declared-external
+  ref: product:python3-jwt (Debian trixie)
+  source_url: https://snapshot.debian.org/package/pyjwt/2.10.1-2%2Bdeb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: iptables
+  version: 1.8.11-2
+  license: GPL-2.0-only AND GPL-2.0-or-later AND Artistic-2.0 AND ISC
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/i/iptables/iptables_1.8.11-2_copyright
+  description: Packet filter tools.
+  kind: executable
+  id: component-22-iptables-debian-trixie
+  authority: author-declared-external
+  ref: product:iptables (Debian trixie)
+  source_url: https://snapshot.debian.org/package/iptables/1.8.11-2/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: postgresql-15
+  version: 15.18-0+deb12u1
+  license: PostgreSQL AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND
+    MIT AND Spencer-99 AND TCL AND (Artistic-1.0-Perl OR GPL-1.0-or-later) AND LicenseRef-PostgreSQL-Additional-Notices
+  license_evidence: licenses/postgresql-15.18-additional-notices.txt
+  description: Database server. The SDL selects "postgresql" at any version. Paths in the SDL name postgresql-15,
+    which is the Debian bookworm version. The bundled text file holds the notices of dmetaphone.c, pgstattuple.c,
+    and pg_dump that have no SPDX identifier.
+  kind: executable
+  id: component-23-postgresql-15-debian-bookworm
+  authority: author-declared-external
+  ref: product:postgresql-15 (Debian bookworm)
+  source_url: https://snapshot.debian.org/package/postgresql-15/15.18-0%2Bdeb12u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: samba
+  version: 2:4.22.11+dfsg-0+deb13u1
+  license: GPL-3.0-or-later AND BSD-3-Clause AND CC-BY-4.0 AND GPL-2.0-or-later AND ISC AND LGPL-2.0-or-later AND
+    LGPL-2.1-or-later AND LGPL-3.0-or-later AND MIT AND PostgreSQL AND LicenseRef-Samba-Microsoft-AD-Schema
+  license_evidence: licenses/LicenseRef-Samba-Microsoft-AD-Schema.txt
+  description: SMB file server. The expression covers the whole samba source, as in the kits. The Microsoft schema
+    files serve the AD domain controller role. Upstream says "Be careful to redistribute these files as part of
+    Samba or your implementation, but not alone". Bundled notice text normalizes mixed UTF-8 and Windows-1252 characters
+    to UTF-8; licenses/Samba-notices.original preserves the exact reviewed bytes.
+  kind: executable
+  id: component-24-samba-debian-trixie
+  authority: author-declared-external
+  ref: product:samba (Debian trixie)
+  source_url: https://snapshot.debian.org/package/samba/2%3A4.22.11%2Bdfsg-0%2Bdeb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: bind9
+  version: 1:9.20.30-1~deb13u1
+  license: MPL-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT
+  license_evidence: https://raw.githubusercontent.com/isc-projects/bind9/v9.20.30/LICENSE
+  description: DNS server. The expression covers the whole bind9 source, as in the kits.
+  kind: executable
+  id: component-25-bind9-debian-trixie
+  authority: author-declared-external
+  ref: product:bind9 (Debian trixie)
+  source_url: https://snapshot.debian.org/package/bind9/1%3A9.20.30-1~deb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: dnsutils
+  version: 1:9.20.30-1~deb13u1
+  license: MPL-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT
+  license_evidence: https://raw.githubusercontent.com/isc-projects/bind9/v9.20.30/LICENSE
+  description: DNS query tools. dnsutils is the transitional name for bind9-dnsutils. The expression covers the
+    whole bind9 source, as in the kits.
+  kind: executable
+  id: component-26-bind9-dnsutils-debian-trixie
+  authority: author-declared-external
+  ref: product:bind9-dnsutils (Debian trixie)
+  source_url: https://snapshot.debian.org/package/bind9/1%3A9.20.30-1~deb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: openssh-server
+  version: 1:10.0p1-7+deb13u4
+  license: BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND SSH-OpenSSH AND ssh-keyscan AND snprintf AND X11-distribute-modifications-variant
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/o/openssh/openssh_10.0p1-7+deb13u4_copyright
+  description: SSH server.
+  kind: executable
+  id: component-27-openssh-server-debian-trixie
+  authority: author-declared-external
+  ref: product:openssh-server (Debian trixie)
+  source_url: https://snapshot.debian.org/package/openssh/1%3A10.0p1-7%2Bdeb13u4/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: iputils-ping
+  version: 3:20240905-3
+  license: BSD-3-Clause AND GPL-2.0-or-later
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/i/iputils/iputils_20240905-3_copyright
+  description: ICMP reachability tool.
+  kind: executable
+  id: component-28-iputils-ping-debian-trixie
+  authority: author-declared-external
+  ref: product:iputils-ping (Debian trixie)
+  source_url: https://snapshot.debian.org/package/iputils/3%3A20240905-3/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: nmap
+  version: 7.95+dfsg-3
+  license: LicenseRef-NPSL-0.95 AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND ISC
+  license_evidence: licenses/NPSL-0.95-nmap-7.95-LICENSE.txt
+  description: 'Network scanner. License text source: the Debian 7.95+dfsg source archive. The evidence URL is the
+    version page that lists that archive.'
+  kind: executable
+  id: component-29-nmap-debian-trixie
+  authority: author-declared-external
+  ref: product:nmap (Debian trixie)
+  source_url: https://snapshot.debian.org/package/nmap/7.95%2Bdfsg-3/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3
+  version: 3.13.5-1
+  license: Python-2.0.1 AND PSF-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT AND HPND
+  license_evidence: https://raw.githubusercontent.com/python/cpython/v3.13.5/LICENSE
+  description: Python interpreter. LICENSE text matches SPDX Python-2.0.1, not Python-2.0. It also grants 0BSD for
+    documentation code. HPND is the notice of Lib/logging. The package python3 depends on python3.13.
+  kind: executable
+  id: component-30-python3-debian-trixie
+  authority: author-declared-external
+  ref: product:python3 (Debian trixie)
+  source_url: https://snapshot.debian.org/package/python3.13/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: curl
+  version: 8.14.1-2+deb13u7
+  license: curl AND ISC AND BSD-3-Clause
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/c/curl/curl_8.14.1-2+deb13u7_copyright
+  description: HTTP client.
+  kind: executable
+  id: component-31-curl-debian-trixie
+  authority: author-declared-external
+  ref: product:curl (Debian trixie)
+  source_url: https://snapshot.debian.org/package/curl/8.14.1-2%2Bdeb13u7/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: wget
+  version: 1.25.0-2
+  license: GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/w/wget/wget_1.25.0-2_copyright
+  description: HTTP and FTP client. The OpenSSL permission only adds rights.
+  kind: executable
+  id: component-32-wget-debian-trixie
+  authority: author-declared-external
+  ref: product:wget (Debian trixie)
+  source_url: https://snapshot.debian.org/package/wget/1.25.0-2/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: netcat-openbsd
+  version: 1.229-1
+  license: BSD-3-Clause AND BSD-2-Clause
+  license_evidence: https://metadata.ftp-master.debian.org/changelogs/main/n/netcat-openbsd/netcat-openbsd_1.229-1_copyright
+  description: TCP and UDP tool.
+  kind: executable
+  id: component-33-netcat-openbsd-debian-trixie
+  authority: author-declared-external
+  ref: product:netcat-openbsd (Debian trixie)
+  source_url: https://snapshot.debian.org/package/netcat-openbsd/1.229-1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: smbclient
+  version: 2:4.22.11+dfsg-0+deb13u1
+  license: GPL-3.0-or-later AND BSD-3-Clause AND CC-BY-4.0 AND GPL-2.0-or-later AND ISC AND LGPL-2.0-or-later AND
+    LGPL-2.1-or-later AND LGPL-3.0-or-later AND MIT AND PostgreSQL AND LicenseRef-Samba-Microsoft-AD-Schema
+  license_evidence: licenses/LicenseRef-Samba-Microsoft-AD-Schema.txt
+  description: SMB client. The expression covers the whole samba source, as in the kits. The Microsoft schema files
+    serve the AD domain controller role. Upstream says "Be careful to redistribute these files as part of Samba
+    or your implementation, but not alone". Bundled notice text normalizes mixed UTF-8 and Windows-1252 characters
+    to UTF-8; licenses/Samba-notices.original preserves the exact reviewed bytes.
+  kind: executable
+  id: component-34-smbclient-debian-trixie
+  authority: author-declared-external
+  ref: product:smbclient (Debian trixie)
+  source_url: https://snapshot.debian.org/package/samba/2%3A4.22.11%2Bdfsg-0%2Bdeb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: ldap-utils
+  version: 2.6.10+dfsg-1
+  license: OLDAP-2.8 AND BSD-3-Clause AND BSD-4-Clause-UC AND ISC AND MIT AND MIT-0 AND LicenseRef-OpenLDAP-Contributor-Notices
+    AND LicenseRef-Unicode-UCD-Terms
+  license_evidence: licenses/openldap-2.6.10-notices.txt
+  description: LDAP client tools. The expression covers the whole openldap source, as in the kits. The bundled text
+    file holds the OpenLDAP contributor notices and the Unicode data terms, which have no SPDX identifier. contrib/nssov
+    (LGPL version 2.1 or later) is not in ldap-utils.
+  kind: executable
+  id: component-35-ldap-utils-debian-trixie
+  authority: author-declared-external
+  ref: product:ldap-utils (Debian trixie)
+  source_url: https://snapshot.debian.org/package/openldap/2.6.10%2Bdfsg-1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: sqlmap
+  version: 1.9.6-1
+  license: LicenseRef-sqlmap AND BSD-2-Clause AND BSD-3-Clause AND MIT AND LGPL-2.1-or-later AND LGPL-3.0-or-later
+    AND GPL-3.0-or-later AND (BSD-3-Clause OR ZPL-2.1) AND LicenseRef-sqlmap-fcrypt
+  license_evidence: licenses/Combined-sqlmap-1.9.6-license-texts.txt
+  description: SQL injection test tool.
+  kind: executable
+  id: component-36-sqlmap-debian-trixie
+  authority: author-declared-external
+  ref: product:sqlmap (Debian trixie)
+  source_url: https://snapshot.debian.org/package/sqlmap/1.9.6-1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: hydra
+  version: 9.5-3
+  license: AGPL-3.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND PostgreSQL AND LicenseRef-Hydra-CRC32
+  license_evidence: licenses/hydra-9.5-3-crc32.txt
+  description: Login test tool. d3des.c is public domain. LicenseRef-Hydra-CRC32 is the notice of crc32.c.
+  kind: executable
+  id: component-37-hydra-debian-trixie
+  authority: author-declared-external
+  ref: product:hydra (Debian trixie)
+  source_url: https://snapshot.debian.org/package/hydra/9.5-3/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: python3-impacket
+  version: 0.12.0-3
+  license: LicenseRef-Impacket-Apache-1.1-Modified AND BSD-2-Clause AND Zlib
+  license_evidence: licenses/impacket-0.12.0-LICENSE.txt
+  description: Network protocol library and tools. debian/copyright also lists MIT for one example.
+  kind: language-package
+  id: component-38-python3-impacket-debian-trixie
+  authority: author-declared-external
+  ref: product:python3-impacket (Debian trixie)
+  source_url: https://snapshot.debian.org/package/impacket/0.12.0-3/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: Samba AD domain controller
+  version: 2:4.22.11+dfsg-0+deb13u1
+  license: GPL-3.0-or-later AND BSD-3-Clause AND CC-BY-4.0 AND GPL-2.0-or-later AND ISC AND LGPL-2.0-or-later AND
+    LGPL-2.1-or-later AND LGPL-3.0-or-later AND MIT AND PostgreSQL AND LicenseRef-Samba-Microsoft-AD-Schema
+  license_evidence: licenses/LicenseRef-Samba-Microsoft-AD-Schema.txt
+  description: Active Directory domain controller. The expression covers the whole samba source, as in the kits.
+    The SDL names no product. It lists /var/log/samba paths and describes Samba logs. The version is an assumption
+    from Debian stable. Upstream says "Be careful to redistribute these files as part of Samba or your implementation,
+    but not alone". Bundled notice text normalizes mixed UTF-8 and Windows-1252 characters to UTF-8; licenses/Samba-notices.original
+    preserves the exact reviewed bytes.
+  kind: executable
+  id: component-39-samba-ad-domain-controller-debian-trixie
+  authority: author-declared-external
+  ref: product:Samba AD domain controller (Debian trixie)
+  source_url: https://snapshot.debian.org/package/samba/2%3A4.22.11%2Bdfsg-0%2Bdeb13u1/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: rsyslog
+  version: 8.2504.0-1+deb13u2
+  license: GPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND LGPL-3.0-or-later AND MIT
+  license_evidence: https://raw.githubusercontent.com/rsyslog/rsyslog/v8.2504.0/COPYING
+  description: Log forwarder on the domain controller. The SDL names rsyslog but gives no version or package manager.
+    The version is an assumption from Debian stable.
+  kind: executable
+  id: component-40-rsyslog-debian-trixie
+  authority: author-declared-external
+  ref: product:rsyslog (Debian trixie)
+  source_url: https://snapshot.debian.org/package/rsyslog/8.2504.0-1%2Bdeb13u2/
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: openssh-server
+  version: 10.6p1
+  license: BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND SSH-OpenSSH AND ssh-keyscan AND snprintf
+    AND X11-distribute-modifications-variant
+  license_evidence: https://raw.githubusercontent.com/openssh/openssh-portable/V_10_6_P1/LICENCE
+  description: SSH server. The SDL selects dnf at any version and names no distribution. Fedora 45 gives
+    the version. The license is from the upstream release.
+  kind: executable
+  id: component-41-openssh-server-fedora-45
+  authority: author-declared-external
+  ref: product:openssh-server (Fedora 45)
+  source_url: https://github.com/openssh/openssh-portable/tree/V_10_6_P1
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: openssh-clients
+  version: 10.6p1
+  license: BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND SSH-OpenSSH AND ssh-keyscan AND snprintf
+    AND X11-distribute-modifications-variant
+  license_evidence: https://raw.githubusercontent.com/openssh/openssh-portable/V_10_6_P1/LICENCE
+  description: SSH clients. The SDL selects dnf at any version and names no distribution. Fedora 45 gives
+    the version. The license is from the upstream release.
+  kind: executable
+  id: component-42-openssh-clients-fedora-45
+  authority: author-declared-external
+  ref: product:openssh-clients (Fedora 45)
+  source_url: https://github.com/openssh/openssh-portable/tree/V_10_6_P1
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: postgresql
+  version: '18.6'
+  license: PostgreSQL AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND
+    MIT AND Spencer-99 AND TCL AND (Artistic-1.0-Perl OR GPL-1.0-or-later) AND LicenseRef-PostgreSQL-Additional-Notices
+  license_evidence: licenses/postgresql-18.6-additional-notices.txt
+  description: PostgreSQL client programs. The SDL selects dnf at any version and names no distribution. Fedora
+    45 gives the version. The license is from the upstream release. The bundled text file holds the notices of dmetaphone.c,
+    pgstattuple.c, and pg_dump that have no SPDX identifier.
+  kind: executable
+  id: component-43-postgresql-fedora-45
+  authority: author-declared-external
+  ref: product:postgresql (Fedora 45)
+  source_url: https://github.com/postgres/postgres/tree/REL_18_6
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: sudo
+  version: 1.9.17p2
+  license: ISC AND BSD-2-Clause AND BSD-3-Clause AND LicenseRef-sudo-redblack AND Zlib
+  license_evidence: licenses/sudo-redblack.txt
+  description: Privilege delegation tool. SPDX 3.29.0 names the redblack.c terms BSD-ask-to-endorse, but
+    the installed packaging library does not know that identifier. The SDL selects dnf at any version
+    and names no distribution. Fedora 45 gives the version. The license is from the upstream release.
+  kind: executable
+  id: component-44-sudo-fedora-45
+  authority: author-declared-external
+  ref: product:sudo (Fedora 45)
+  source_url: https://github.com/sudo-project/sudo/tree/v1.9.17p2
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: rsyslog
+  version: 8.2604.0
+  license: GPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND LGPL-3.0-or-later AND MIT
+  license_evidence: https://raw.githubusercontent.com/rsyslog/rsyslog/v8.2604.0/COPYING
+  description: System log daemon. The SDL selects dnf at any version and names no distribution. Fedora
+    45 gives the version. The license is from the upstream release.
+  kind: executable
+  id: component-45-rsyslog-fedora-45
+  authority: author-declared-external
+  ref: product:rsyslog (Fedora 45)
+  source_url: https://github.com/rsyslog/rsyslog/tree/v8.2604.0
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- scope: external
+  name: typer
+  version: 0.29.5
+  license: MIT AND BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/fastapi/typer/0.29.5/LICENSE
+  description: Command-line framework. The package bundles click (BSD-3-Clause, typer/_click/LICENSE.txt).
+    The selector is open. This is the newest release that matches it. Transitive packages are not pinned
+    and have no row.
+  kind: language-package
+  id: component-46-typer
+  authority: author-declared-external
+  ref: typer
+  source_url: https://files.pythonhosted.org/packages/a8/84/3551659d0d3d54c329b8ac35754c17e4e1270f59910c2c1e5a13f7366d29/typer-0.29.5.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: pydantic
+  version: 2.14.4
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/pydantic/pydantic/v2.14.4/LICENSE
+  description: Data validation library. The selector is open. This is the newest release that matches
+    it. Transitive packages are not pinned and have no row.
+  kind: language-package
+  id: component-47-pydantic
+  authority: author-declared-external
+  ref: pydantic
+  source_url: https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: rich
+  version: 15.0.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Textualize/rich/v15.0.0/LICENSE
+  description: Terminal output library. The selector is open. This is the newest release that matches
+    it. Transitive packages are not pinned and have no row.
+  kind: language-package
+  id: component-48-rich
+  authority: author-declared-external
+  ref: rich
+  source_url: https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: PyYAML
+  version: 6.0.5
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/yaml/pyyaml/6.0.5/LICENSE
+  description: YAML parser. The selector is open. This is the newest release that matches it. Transitive
+    packages are not pinned and have no row.
+  kind: language-package
+  id: component-49-pyyaml
+  authority: author-declared-external
+  ref: PyYAML
+  source_url: https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: icontract
+  version: 2.7.3
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Parquery/icontract/v2.7.3/LICENSE.txt
+  description: Design-by-contract library. The selector is open. This is the newest release that matches
+    it. Transitive packages are not pinned and have no row.
+  kind: language-package
+  id: component-50-icontract
+  authority: author-declared-external
+  ref: icontract
+  source_url: https://files.pythonhosted.org/packages/41/93/8a7d5850d848cba73aa094b961459d8101b7c96837b2e8dc91083adcf7ae/icontract-2.7.3.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: opentelemetry-api
+  version: 1.46.2
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/v1.46.2/opentelemetry-api/LICENSE
+  description: Telemetry API. The selector is open. This is the newest release that matches it. Transitive
+    packages are not pinned and have no row.
+  kind: language-package
+  id: component-51-opentelemetry-api
+  authority: author-declared-external
+  ref: opentelemetry-api
+  source_url: https://files.pythonhosted.org/packages/ce/34/4c10355ecd42186c1b6585ec1bb8515e7ea2b62aa271664feb60f723e9e1/opentelemetry_api-1.46.2.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: opentelemetry-sdk
+  version: 1.46.2
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/v1.46.2/opentelemetry-sdk/LICENSE
+  description: Telemetry SDK. The selector is open. This is the newest release that matches it. Transitive
+    packages are not pinned and have no row.
+  kind: language-package
+  id: component-52-opentelemetry-sdk
+  authority: author-declared-external
+  ref: opentelemetry-sdk
+  source_url: https://files.pythonhosted.org/packages/9a/cc/44fc87fca6fb42087e4897e5cffa5064277b838b55e66a7cf1c6c9ccef0b/opentelemetry_sdk-1.46.2.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: opentelemetry-exporter-otlp-proto-http
+  version: 1.46.2
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/v1.46.2/exporter/opentelemetry-exporter-otlp-proto-http/LICENSE
+  description: Telemetry exporter. The selector is open. This is the newest release that matches it. Transitive
+    packages are not pinned and have no row.
+  kind: language-package
+  id: component-53-opentelemetry-exporter-otlp-proto-http
+  authority: author-declared-external
+  ref: opentelemetry-exporter-otlp-proto-http
+  source_url: https://files.pythonhosted.org/packages/b4/c3/4368ba3a0da31085a49d818cab9576049b6d1977f99f6268018a44addb4a/opentelemetry_exporter_otlp_proto_http-1.46.2.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: opentelemetry-semantic-conventions
+  version: 0.67b0
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/v1.46.2/opentelemetry-semantic-conventions/LICENSE
+  description: Telemetry names. The selector is open. This is the newest release that matches it. Transitive
+    packages are not pinned and have no row.
+  kind: language-package
+  id: component-54-opentelemetry-semantic-conventions
+  authority: author-declared-external
+  ref: opentelemetry-semantic-conventions
+  source_url: https://files.pythonhosted.org/packages/06/63/acad7dd1ef158f5935cc4e7442c832137f5cfe3548b67ea0c14af8c3c084/opentelemetry_semantic_conventions-0.67b0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: mcp
+  version: 1.30.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v1.30.0/LICENSE
+  description: Model Context Protocol SDK. The selector is open. This is the newest release that matches
+    it. Transitive packages are not pinned and have no row.
+  kind: language-package
+  id: component-55-mcp
+  authority: author-declared-external
+  ref: mcp
+  source_url: https://files.pythonhosted.org/packages/ba/93/0142dc84a666daf8ad51a34268f34c12fd6fda4f3810c4be2504eecc8212/mcp-1.30.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: rfc8785
+  version: 0.1.4
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/trailofbits/rfc8785.py/v0.1.4/LICENSE
+  description: Canonical JSON library. The selector is open. This is the newest release that matches it.
+    Transitive packages are not pinned and have no row.
+  kind: language-package
+  id: component-56-rfc8785
+  authority: author-declared-external
+  ref: rfc8785
+  source_url: https://files.pythonhosted.org/packages/ef/2f/fa1d2e740c490191b572d33dbca5daa180cb423c24396b856f5886371d8b/rfc8785-0.1.4.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: blake3
+  version: 1.0.12
+  license: CC0-1.0 OR Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/oconnor663/blake3-py/1.0.12/LICENSE
+  description: Hash library. The selector is open. This is the newest release that matches it. Transitive
+    packages are not pinned and have no row.
+  kind: language-package
+  id: component-57-blake3
+  authority: author-declared-external
+  ref: blake3
+  source_url: https://files.pythonhosted.org/packages/3d/0a/9a90b16517890b7e16de25ad51bc9ce956d1ec288fed5975f9822845dfb4/blake3-1.0.12.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: cryptography
+  version: 51.0.1
+  license: Apache-2.0 OR BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/pyca/cryptography/51.0.1/LICENSE
+  description: Cryptography library. The binary wheel also holds OpenSSL and Rust crates, which the license
+    file does not list. The selector is open. This is the newest release that matches it. Transitive packages
+    are not pinned and have no row.
+  kind: language-package
+  id: component-58-cryptography
+  authority: author-declared-external
+  ref: cryptography
+  source_url: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: raes
+  version: 3.1.0
+  license: MIT AND Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/OpenRAE/rae/v3.1.0/LICENSE
+  description: RAES core library. The published 3.1.0 packages hold no LICENSE file, so the evidence is
+    the release tag.
+  kind: language-package
+  id: component-59-raes
+  authority: author-declared-external
+  ref: raes
+  source_url: https://files.pythonhosted.org/packages/b4/9b/a67752bd9e5787dfb2c367c673605e83db6d950f23eaffb5562d033a9a7e/raes-3.1.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: external
+  name: hatchling
+  version: 1.33.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/pypa/hatch/hatchling-v1.33.0/backend/LICENSE.txt
+  description: Python build backend. Build tool only. The selector is open. This is the newest release
+    that matches it. Transitive packages are not pinned and have no row.
+  kind: language-package
+  id: component-60-hatchling
+  authority: author-declared-external
+  ref: hatchling
+  source_url: https://files.pythonhosted.org/packages/7a/f1/e47b937226ae3b093bbd0132eb0b7ee5bfad12c2b5324afd10ae49946b05/hatchling-1.33.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml (build backend)
+- scope: external
+  name: asyncssh
+  version: 2.25.0
+  license: EPL-2.0 OR GPL-2.0-or-later
+  license_evidence: https://raw.githubusercontent.com/ronf/asyncssh/v2.25.0/COPYRIGHT
+  description: SSH library. The bundled code imports it, but the core dependency list does not install
+    it. The MISP sync entry point does not reach it.
+  kind: language-package
+  id: component-61-asyncssh
+  authority: author-declared-external
+  ref: asyncssh
+  source_url: https://files.pythonhosted.org/packages/35/55/ba64918fc974ebd7c835d5e8ad9ddb34dd829e7269ef1ec0fdee36949700/asyncssh-2.25.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import) aptl/core/host_keys.py,
+    aptl/api/routers/terminal.py
+- scope: external
+  name: boto3
+  version: 1.45.6
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/boto/boto3/1.45.6/LICENSE
+  description: 'AWS client library. The bundled code imports it, but the core dependency list does not
+    install it. '
+  kind: language-package
+  id: component-62-boto3
+  authority: author-declared-external
+  ref: boto3
+  source_url: https://files.pythonhosted.org/packages/c1/2a/c0633e084602c3aac45a452f70f07bdc86b2db877925c4a4896c93034886/boto3-1.45.6.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: external
+  name: pyarrow
+  version: 27.0.0
+  license: Apache-2.0 AND 0BSD AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND CC0-1.0 AND MIT AND PSF-2.0
+    AND ZPL-2.1 AND Zlib
+  license_evidence: https://raw.githubusercontent.com/apache/arrow/apache-arrow-27.0.0/LICENSE.txt
+  description: 'Columnar data library. The expression covers the Arrow source parts that LICENSE.txt names.
+    The product build also bundles third-party components that this entry does not list. LICENSE.txt lists
+    the libraries in the wheel; it names no GPL or LGPL part. The bundled code imports it, but the core
+    dependency list does not install it. '
+  kind: language-package
+  id: component-63-pyarrow
+  authority: author-declared-external
+  ref: pyarrow
+  source_url: https://files.pythonhosted.org/packages/11/9a/a023d0eb0160adc7f84df95a81fc262a22dd59e07baaa2aa5e295dfd158b/pyarrow-27.0.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: external
+  name: docker
+  version: 7.2.0
+  license: Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/docker/docker-py/7.2.0/LICENSE
+  description: 'Docker client library. The bundled code imports it, but the core dependency list does
+    not install it. '
+  kind: language-package
+  id: component-64-docker
+  authority: author-declared-external
+  ref: docker
+  source_url: https://files.pythonhosted.org/packages/88/7f/731ff914b0255d3d065f45fd4e626d4b8c95dbcbaada049f337a6ac16410/docker-7.2.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: external
+  name: fastapi
+  version: 0.168.4
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/fastapi/fastapi/0.168.4/LICENSE
+  description: 'Web framework. The bundled code imports it, but the core dependency list does not install
+    it. '
+  kind: language-package
+  id: component-65-fastapi
+  authority: author-declared-external
+  ref: fastapi
+  source_url: https://files.pythonhosted.org/packages/22/6c/d99381b3fdd5762e1bde4242d4a1e104be4c5914f0f1d2acd841febc50ab/fastapi-0.168.4.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: external
+  name: uvicorn
+  version: 0.58.0
+  license: BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/Kludex/uvicorn/0.58.0/LICENSE.md
+  description: 'Web server. The bundled code imports it, but the core dependency list does not install
+    it. '
+  kind: language-package
+  id: component-66-uvicorn
+  authority: author-declared-external
+  ref: uvicorn
+  source_url: https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: external
+  name: sse-starlette
+  version: 4.0.1
+  license: BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/sysid/sse-starlette/v4.0.1/LICENSE
+  description: 'Server-sent events library. The bundled code imports it, but the core dependency list
+    does not install it. '
+  kind: language-package
+  id: component-67-sse-starlette
+  authority: author-declared-external
+  ref: sse-starlette
+  source_url: https://files.pythonhosted.org/packages/e5/74/65d52700401033bd2a0f230f92d909c66e08057a8adbe910acf5ad77bce0/sse_starlette-4.0.1.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: external
+  name: starlette
+  version: 1.11.2
+  license: BSD-3-Clause
+  license_evidence: https://raw.githubusercontent.com/Kludex/starlette/1.11.2/LICENSE.md
+  description: 'Web toolkit. The bundled code imports it, but the core dependency list does not install
+    it. '
+  kind: language-package
+  id: component-68-starlette
+  authority: author-declared-external
+  ref: starlette
+  source_url: https://files.pythonhosted.org/packages/91/87/250059077b15ef8892c054aa12a5cf4c7dc9e546c5d91bc07ccfb04c6e56/starlette-1.11.2.tar.gz
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar (import)
+- scope: shipped
+  name: ad_rules.xml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: Wazuh rules for Active Directory logs.
+  kind: source
+  id: component-69-ad-rules-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-ad-rules
+  digest: sha256:8fdb8953d8e774c928adc6cef1a2eb06ef219b6feedc519092c0f1ca33cdc10b
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/ad_rules.xml; pack SDL
+- scope: shipped
+  name: database_rules.xml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: Wazuh rules for database logs.
+  kind: source
+  id: component-70-database-rules-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-database-rules
+  digest: sha256:3799f8319eaf0da79c2c2a6e9468750122e6afcc715ee8095870ce750e366e15
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/database_rules.xml; pack SDL
+- scope: shipped
+  name: db-init-schema.sql
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-71-db-init-schema-sql
+  authority: raes-artifact
+  ref: techvault-db-init-schema
+  digest: sha256:7a1748928d6222db2e3877ec8f6599ec7e1aec8c2956d2842b8e49e146c52981
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/db-init-schema.sql; pack SDL
+- scope: shipped
+  name: db-init-seed-data.sql
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-72-db-init-seed-data-sql
+  authority: raes-artifact
+  ref: techvault-db-init-seed
+  digest: sha256:c98ab23427180f604ca9ccec5a00b426dc8d883a4102bbba24e76d5cda0f03dc
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/db-init-seed-data.sql; pack SDL
+- scope: shipped
+  name: dns-named.conf
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-73-dns-named-conf
+  authority: raes-artifact
+  ref: techvault-dns-named-conf
+  digest: sha256:3df85c5e388295b0e321598c9932a78bfb18e47315263c6990e9e36cb1b62ee7
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/dns-named.conf; pack SDL
+- scope: shipped
+  name: dns-zone-172.20.rev
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-74-dns-zone-172-20-rev
+  authority: raes-artifact
+  ref: techvault-dns-reverse-zone
+  digest: sha256:efea4b1320d6fa363a165a0d433596f298043e64973677502430fbd8cc3696de
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/dns-zone-172.20.rev; pack SDL
+- scope: shipped
+  name: dns-zone-techvault.local.zone
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-75-dns-zone-techvault-local-zone
+  authority: raes-artifact
+  ref: techvault-dns-forward-zone
+  digest: sha256:9efd88205b775d0d483664c0d20d54594ba4452f0c66f90411416860b9fb054c
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/dns-zone-techvault.local.zone; pack SDL
+- scope: shipped
+  name: falco_rules.xml
+  license: MIT
+  license_evidence: licenses/PACK-LICENSE.txt
+  description: Wazuh rules for Falco events. Original work under the pack MIT license, based on the Falco
+    JSON output and Wazuh XML syntax references.
+  kind: source
+  id: component-76-falco-rules-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-falco-rules
+  digest: sha256:0b05bbd7718307b036f466df27bddd1e04a66d8ea3a72add83d43198a858f19b
+  provenance: docs/provenance-ledger.yaml; assets/content/falco_rules.xml; pack SDL
+- scope: shipped
+  name: fileshare-shares.tar
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-77-fileshare-shares-tar
+  authority: raes-artifact
+  ref: techvault-fileshare-shares
+  digest: sha256:342bc178915bd1fc8d84d2a57511175ad386eec08ac2830b9757c8dc2847e726
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/fileshare-shares.tar; pack SDL
+- scope: shipped
+  name: fileshare-smb.conf
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-78-fileshare-smb-conf
+  authority: raes-artifact
+  ref: techvault-fileshare-smb-conf
+  digest: sha256:847edd4733cb764eba178c933831bf1af2359cd9042674994f70b91491a289e0
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/fileshare-smb.conf; pack SDL
+- scope: shipped
+  name: misp-sync-hatch-build.py
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-79-misp-sync-hatch-build-py
+  authority: raes-artifact
+  ref: techvault-misp-sync-hatch-build
+  digest: sha256:975022d60fe6f5187b169d3e20932fd6c242dc1658f59232627eab7e75bf713c
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-hatch-build.py; pack SDL
+- scope: shipped
+  name: misp-sync-pyproject.toml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-80-misp-sync-pyproject-toml
+  authority: raes-artifact
+  ref: techvault-misp-sync-pyproject
+  digest: sha256:0e7214cdacc8f396e91360782c9aaf6d8c6523d2fb944cfcd3763c4ac996450f
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-pyproject.toml; pack SDL
+- scope: shipped
+  name: misp-sync-readme.md
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-81-misp-sync-readme-md
+  authority: raes-artifact
+  ref: techvault-misp-sync-readme
+  digest: sha256:78ef34e2794422e35fb42e48c85506240f337705133e584bdadfa02a87417723
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-readme.md; pack SDL
+- scope: shipped
+  name: misp-sync-src.tar
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: APTL Python source with the MISP sync service.
+  kind: source
+  id: component-82-misp-sync-src-tar
+  authority: raes-artifact
+  ref: techvault-misp-sync-src
+  digest: sha256:7a52d5b2be3f02b695ad6859892a8ef0ad1b47b836767e91c7eb04877231a1f6
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/misp-sync-src.tar; pack SDL
+- scope: shipped
+  name: postgresql_decoders.xml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-83-postgresql-decoders-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-postgresql-decoders
+  digest: sha256:dd72b3d2a2912a0fca61b2d3c69e08deafce6821b357106ad90023965de1757a
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/postgresql_decoders.xml; pack SDL
+- scope: shipped
+  name: samba_decoders.xml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-84-samba-decoders-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-samba-decoders
+  digest: sha256:acf2c9fd0d6f0816c7791544c2a580ad0124039105f37c4fffc494ae04f7ffe7
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/samba_decoders.xml; pack SDL
+- scope: shipped
+  name: suricata-local.rules
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-85-suricata-local-rules
+  authority: raes-artifact
+  ref: techvault-suricata-local-rules
+  digest: sha256:c453a657ff6aba3bc756432c2300bffb6602532f6099236ddfbd17d091d2add4
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata-local.rules; pack SDL
+- scope: shipped
+  name: suricata-misp-iocs.rules
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-86-suricata-misp-iocs-rules
+  authority: raes-artifact
+  ref: techvault-suricata-misp-ioc-rules-seed
+  digest: sha256:462aecd67796a9ff9acd80e2bb2e9e597f05bfb05892c0766110bca933a30ede
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata-misp-iocs.rules; pack SDL
+- scope: shipped
+  name: suricata-misp-md5.list
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-87-suricata-misp-md5-list
+  authority: raes-artifact
+  ref: techvault-suricata-misp-md5-seed
+  digest: sha256:66be1ef4237386fd2e34a978fc245bb2030641fd76409062d72919954830f376
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata-misp-md5.list; pack SDL
+- scope: shipped
+  name: suricata-misp-sha1.list
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-88-suricata-misp-sha1-list
+  authority: raes-artifact
+  ref: techvault-suricata-misp-sha1-seed
+  digest: sha256:d91e7c095d162c8efb5ff55389043cf429809899df45f32f931f5d2eae381f0c
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata-misp-sha1.list; pack SDL
+- scope: shipped
+  name: suricata-misp-sha256.list
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-89-suricata-misp-sha256-list
+  authority: raes-artifact
+  ref: techvault-suricata-misp-sha256-seed
+  digest: sha256:b059ca012bd1345811fb9aae5e7a758498b33063887b092956bd083e41fa85dd
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata-misp-sha256.list; pack SDL
+- scope: shipped
+  name: suricata.yaml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content. 66 of 95 setting lines also occur in the default suricata.yaml.in of
+    Suricata 7.0.17 (GPL-2.0-only project). They are option names and default values.
+  kind: source
+  id: component-90-suricata-yaml
+  authority: raes-artifact
+  ref: techvault-suricata-config
+  digest: sha256:d1bf43326da10781b8b20c10c78ad2bbbc25a64c50019fd7933a56bb52b42471
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata.yaml; pack SDL
+- scope: shipped
+  name: suricata_rules.xml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: Wazuh rules for Suricata events.
+  kind: source
+  id: component-91-suricata-rules-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-suricata-rules
+  digest: sha256:438bc86177deb65e8c32be2572e99d03ad46a6e1a36cd634371a9103bb656e49
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/suricata_rules.xml; pack SDL
+- scope: shipped
+  name: wazuh-integrations.tar
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-92-wazuh-integrations-tar
+  authority: raes-artifact
+  ref: techvault-wazuh-integrations
+  digest: sha256:7c6afe833433bd6674b390cf09d23808bd7b0427927bcb533b067d674d08e417
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/wazuh-integrations.tar; pack SDL
+- scope: shipped
+  name: webapp-app.tar
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: Customer portal web application.
+  kind: source
+  id: component-93-webapp-app-tar
+  authority: raes-artifact
+  ref: techvault-webapp-app
+  digest: sha256:521886364d4cb8bf4f6b3be05bf5598cba182b27a7ee4715ae0dc518134f4101
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/webapp-app.tar; pack SDL
+- scope: shipped
+  name: webapp_rules.xml
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: Wazuh rules for the web portal.
+  kind: source
+  id: component-94-webapp-rules-xml
+  authority: raes-artifact
+  ref: techvault-wazuh-webapp-rules
+  digest: sha256:67db59b11e89ee2fca6515ce6ae2c433793a12aea5510355af0858e66cc2a844
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/webapp_rules.xml; pack SDL
+- scope: shipped
+  name: workstation-dev-user-home.tar
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/3db5171f3e4add842efd1d81fa0d4fe078511b7e/LICENSE
+  description: TechVault scenario content.
+  kind: source
+  id: component-95-workstation-dev-user-home-tar
+  authority: raes-artifact
+  ref: techvault-workstation-dev-user-home
+  digest: sha256:a1a4f93fe5783a0ed1caf7c7bb78c1fae1506d4ab5eef34464f43b4e4884b4b7
+  source_url: https://github.com/Brad-Edwards/aptl/tree/3db5171f3e4add842efd1d81fa0d4fe078511b7e
+  provenance: docs/provenance-ledger.yaml; assets/content/workstation-dev-user-home.tar; pack SDL
+- scope: shipped
+  name: aptl-mcp-common
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Common library extracted from APTL MCP servers
+  kind: language-package
+  id: component-96-aptl-mcp-common
+  authority: raes-artifact
+  ref: techvault-red-mcp-sources#aptl-mcp-common/package.json
+  digest: sha256:4043c88934036170d664fd76b18b609bea12e2270e59a506606cf447f25e4949
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-red-sources.tar!aptl-mcp-common/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-kali-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Model Context Protocol server for APTL Kali Linux red team operations
+  kind: executable
+  id: component-97-aptl-kali-mcp-server
+  authority: raes-artifact
+  ref: techvault-red-mcp-sources#mcp-red/package.json
+  digest: sha256:37183b11e9c7b4748edf3b4f30d289c780e8bf1368632d752eebf683d131ca9a
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-red-sources.tar!mcp-red/package.json; pack SDL
+- scope: shipped
+  name: aptl-mcp-common
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Common library extracted from APTL MCP servers
+  kind: language-package
+  id: component-98-aptl-mcp-common
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#aptl-mcp-common/package.json
+  digest: sha256:4043c88934036170d664fd76b18b609bea12e2270e59a506606cf447f25e4949
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!aptl-mcp-common/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-indexer-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Minimal MCP server for raw Wazuh Indexer queries and detection rule management
+  kind: executable
+  id: component-99-aptl-indexer-mcp-server
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#mcp-indexer/package.json
+  digest: sha256:606e03d689d820cc3cbc9fc28a63c08b9e9336293e40926276127274985ef0e4
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!mcp-indexer/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-network-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Model Context Protocol server for APTL Network IDS operations
+  kind: executable
+  id: component-100-aptl-network-mcp-server
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#mcp-network/package.json
+  digest: sha256:2dc3f0a7ddff493566b5200da9d723fe23cf09673519756658f715d1c546ca1d
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!mcp-network/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-reverse-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Model Context Protocol server for APTL Reverse Engineering operations
+  kind: executable
+  id: component-101-aptl-reverse-mcp-server
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#mcp-reverse/package.json
+  digest: sha256:5dda4f854df4676bd57dcb94477617d42e302ec262aeb1e14e664ffd197b1bf6
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!mcp-reverse/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-soar-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Model Context Protocol server for APTL SOAR operations
+  kind: executable
+  id: component-102-aptl-soar-mcp-server
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#mcp-soar/package.json
+  digest: sha256:b90fe11fdafb54133a6d67a16c97569a24b73b5268497f4771ab8c5565063fa5
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!mcp-soar/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-threatintel-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Model Context Protocol server for APTL Threat Intelligence operations
+  kind: executable
+  id: component-103-aptl-threatintel-mcp-server
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#mcp-threatintel/package.json
+  digest: sha256:83b8fc9e723037c5078d9b893cded8ebadfc02e6bef9247d0d98128328ac321a
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!mcp-threatintel/package.json;
+    pack SDL
+- scope: shipped
+  name: aptl-wazuh-mcp-server
+  version: 0.1.0
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  description: Model Context Protocol server for APTL Wazuh SIEM operations
+  kind: executable
+  id: component-104-aptl-wazuh-mcp-server
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources#mcp-wazuh/package.json
+  digest: sha256:ae801a11db348cd61777335618c2ac366b2aa2a53fee3266104d18f8bda8a8ef
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  provenance: docs/provenance-ledger.yaml; assets/content/mcp-blue-sources.tar!mcp-wazuh/package.json;
+    pack SDL
+- scope: unresolved
+  name: linux
+  version: 7.3.10
+  license: GPL-2.0-only WITH Linux-syscall-note
+  license_evidence: https://raw.githubusercontent.com/gregkh/linux/v7.3.10/COPYING
+  description: 'Linux kernel of the TechVault nodes. The SDL says "os: linux" and names no distribution.
+    The deployer selects it. Kernel only. 7.3.10 is the kernel.org "stable" release, as in the kits. A
+    distribution userland has other licenses. Upstream COPYING says that other licenses may also apply
+    to individual files.'
+  kind: os-package
+  id: component-105-linux
+  authority: author-declared-external
+  ref: linux
+  source_url: https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.10.tar.xz
+  provenance: docs/provenance-ledger.yaml; pack SDL
+- id: mcp-red-sources
+  scope: shipped
+  kind: source
+  authority: raes-artifact
+  ref: techvault-red-mcp-sources
+  name: mcp-red-sources.tar
+  digest: sha256:8cefa8d3b2f874b6bf2f031b05e1795ba3b6877601a6dc073be2357d5b4855ce
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  description: Bundled APTL MCP source and package manifests; dependencies are declared separately.
+- id: mcp-blue-sources
+  scope: shipped
+  kind: source
+  authority: raes-artifact
+  ref: techvault-blue-mcp-sources
+  name: mcp-blue-sources.tar
+  digest: sha256:1176d40061d1721cad006c2ff2230f98338efd807f1770db8c69351f758f037a
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/aptl/7c673a19f9fb6a3eb1d17305104196b600bd59cc/LICENSE
+  source_url: https://github.com/Brad-Edwards/aptl/tree/7c673a19f9fb6a3eb1d17305104196b600bd59cc
+  description: Bundled APTL MCP source and package manifests; dependencies are declared separately.
+- id: npm-supplement-0
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/%40opentelemetry/api@1.9.1
+  name: '@opentelemetry/api'
+  version: 1.9.1
+  license: Apache-2.0
+  license_evidence: https://registry.npmjs.org/@opentelemetry/api/-/api-1.9.1.tgz
+  source_url: https://registry.npmjs.org/@opentelemetry/api/-/api-1.9.1.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-blue-sources.tar:aptl-mcp-common/package-lock.json; mcp-red-sources.tar:aptl-mcp-common/package-lock.json;
+    mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-1
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/buildcheck@0.0.7
+  name: buildcheck
+  version: 0.0.7
+  license: MIT
+  license_evidence: https://registry.npmjs.org/buildcheck/-/buildcheck-0.0.7.tgz
+  source_url: https://registry.npmjs.org/buildcheck/-/buildcheck-0.0.7.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-blue-sources.tar:aptl-mcp-common/package-lock.json; mcp-red-sources.tar:aptl-mcp-common/package-lock.json
+- id: npm-supplement-2
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/cpu-features@0.0.10
+  name: cpu-features
+  version: 0.0.10
+  license: MIT AND Apache-2.0
+  license_evidence: https://registry.npmjs.org/cpu-features/-/cpu-features-0.0.10.tgz
+  source_url: https://registry.npmjs.org/cpu-features/-/cpu-features-0.0.10.tgz
+  description: Dependency pinned by bundled npm locks. The package is MIT. It ships the google/cpu_features
+    source in deps/ under Apache-2.0.
+  provenance: mcp-blue-sources.tar:aptl-mcp-common/package-lock.json; mcp-red-sources.tar:aptl-mcp-common/package-lock.json
+- id: npm-supplement-3
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/ssh2@1.17.0
+  name: ssh2
+  version: 1.17.0
+  license: MIT
+  license_evidence: https://registry.npmjs.org/ssh2/-/ssh2-1.17.0.tgz
+  source_url: https://registry.npmjs.org/ssh2/-/ssh2-1.17.0.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-blue-sources.tar:aptl-mcp-common/package-lock.json; mcp-red-sources.tar:aptl-mcp-common/package-lock.json
+- id: npm-supplement-4
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/%40types/node@20.19.11
+  name: '@types/node'
+  version: 20.19.11
+  license: MIT
+  license_evidence: https://registry.npmjs.org/@types/node/-/node-20.19.11.tgz
+  source_url: https://registry.npmjs.org/@types/node/-/node-20.19.11.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-blue-sources.tar:mcp-reverse/package-lock.json; mcp-blue-sources.tar:mcp-wazuh/package-lock.json
+- id: npm-supplement-5
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/%40types/node@20.19.10
+  name: '@types/node'
+  version: 20.19.10
+  license: MIT
+  license_evidence: https://registry.npmjs.org/@types/node/-/node-20.19.10.tgz
+  source_url: https://registry.npmjs.org/@types/node/-/node-20.19.10.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-6
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/cors@2.8.5
+  name: cors
+  version: 2.8.5
+  license: MIT
+  license_evidence: https://registry.npmjs.org/cors/-/cors-2.8.5.tgz
+  source_url: https://registry.npmjs.org/cors/-/cors-2.8.5.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-blue-sources.tar:mcp-reverse/package-lock.json; mcp-blue-sources.tar:mcp-wazuh/package-lock.json;
+    mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-7
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/pkce-challenge@5.0.0
+  name: pkce-challenge
+  version: 5.0.0
+  license: MIT
+  license_evidence: https://registry.npmjs.org/pkce-challenge/-/pkce-challenge-5.0.0.tgz
+  source_url: https://registry.npmjs.org/pkce-challenge/-/pkce-challenge-5.0.0.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-blue-sources.tar:mcp-reverse/package-lock.json; mcp-blue-sources.tar:mcp-wazuh/package-lock.json;
+    mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-8
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/prettier@3.6.2
+  name: prettier
+  version: 3.6.2
+  license: MIT AND ISC AND BSD-2-Clause AND BSD-3-Clause AND Apache-2.0
+  license_evidence: https://registry.npmjs.org/prettier/-/prettier-3.6.2.tgz
+  source_url: https://registry.npmjs.org/prettier/-/prettier-3.6.2.tgz
+  description: Dependency pinned by bundled npm locks. Prettier is MIT. THIRD-PARTY-NOTICES.md says the
+    published package also holds code under the other licenses.
+  provenance: mcp-blue-sources.tar:mcp-reverse/package-lock.json; mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-9
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/typescript@5.9.2
+  name: typescript
+  version: 5.9.2
+  license: Apache-2.0 AND CC-BY-4.0 AND MIT AND Unicode-DFS-2016 AND W3C-20150513 AND LicenseRef-Khronos-WebGL-Materials
+    AND LicenseRef-W3C-Community-Final-Specification-Agreement
+  license_evidence: licenses/typescript-5.9.2-other-notices.txt
+  source_url: https://registry.npmjs.org/typescript/-/typescript-5.9.2.tgz
+  description: 'Dependency pinned by bundled npm locks. The product is Apache-2.0. ThirdPartyNoticeText.txt gives
+    the other licenses: DefinitelyTyped (MIT), Unicode data, W3C DOM, and WHATWG DOM. The bundled text file holds
+    the Khronos WebGL notice and the W3C Community Final Specification Agreement, which have no SPDX identifier.'
+  provenance: mcp-blue-sources.tar:mcp-reverse/package-lock.json; mcp-blue-sources.tar:mcp-wazuh/package-lock.json;
+    mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-10
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/eventsource-parser@3.0.3
+  name: eventsource-parser
+  version: 3.0.3
+  license: MIT
+  license_evidence: https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.0.3.tgz
+  source_url: https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.0.3.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-11
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/tinyexec@1.1.2
+  name: tinyexec
+  version: 1.1.2
+  license: MIT AND ISC
+  license_evidence: https://registry.npmjs.org/tinyexec/-/tinyexec-1.1.2.tgz
+  source_url: https://registry.npmjs.org/tinyexec/-/tinyexec-1.1.2.tgz
+  description: Dependency pinned by bundled npm locks. dist/LICENSES.txt lists bundled ISC and MIT code.
+  provenance: mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-supplement-12
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/picomatch@4.0.4
+  name: picomatch
+  version: 4.0.4
+  license: MIT
+  license_evidence: https://registry.npmjs.org/picomatch/-/picomatch-4.0.4.tgz
+  source_url: https://registry.npmjs.org/picomatch/-/picomatch-4.0.4.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
+  provenance: mcp-red-sources.tar:mcp-red/package-lock.json
+- id: npm-zod-evidence
+  scope: pinned
+  kind: language-package
+  authority: associated-artifact
+  ref: pkg:npm/zod@4.3.6
+  name: zod
+  version: 4.3.6
+  license: MIT
+  license_evidence: licenses/npm-mcp-network-package-lock.json
+  description: License from node_modules/zod in the bundled mcp-network npm lock; no registry source URL
+    is recorded in that entry.
+  provenance: assets/content/mcp-blue-sources.tar#mcp-network/package-lock.json
