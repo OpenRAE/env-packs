@@ -18,7 +18,7 @@ The version gate then stopped the 7.3.1 publication.
 
 - Every source pack under `packs/` carries the placeholder version `0.0.0`.
 - The `publish` job in `.github/workflows/release-please.yml` runs `tools/sync_pack_versions.py` on its checkout.
-  The tool writes the package version and refreshes the pack digests before the tag is signed.
+  The tool writes the package version and refreshes the pack digests before the job signs the tag.
 - After the build, the job checks the packs in the wheel and in the source distribution.
   A pack that does not carry the package version stops the job before attestation and publication.
 - No job adds a commit to the release PR.
@@ -29,5 +29,5 @@ The version gate then stopped the 7.3.1 publication.
 - The release PR is complete when Release Please opens it.
 - A release does not change the pack files in the repository.
 - Every published pack carries the package version.
-- A pack that is read from the Git repository carries `0.0.0`, not the release version.
+- A pack in the Git repository carries `0.0.0`, not the release version.
 - Packs in a published package have different digests from the packs at the release tag.

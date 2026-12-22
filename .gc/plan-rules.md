@@ -7,7 +7,7 @@ the generic workflow. Ground Control injects this file into planning via
 ## Releases & versioning (ADR 0008 — hard requirement)
 
 - **Never hand-edit the version or changelog.** The version lives in
-  `pyproject.toml` (`[project].version`) and is bumped by **release-please** only;
+  `pyproject.toml` (`[project].version`), and only **release-please** changes it;
   `__version__` derives from installed metadata. Do **not** edit `[project].version`,
   `__version__`, or `CHANGELOG.md` in a feature PR — release-please owns them. A PR
   that does is wrong; drop that change.
