@@ -7,7 +7,7 @@ non-secret availability. It is **not** a second semantic authority.
 
 RAES owns author posture, mechanism vocabulary, acquisition, timing, permitted
 routes, trust references, and associated-artifact byte binding. This module
-consumes those through the public API of the exact ``raes`` pin and copies no
+uses the public API of the required ``raes`` release and copies no
 RAES schema, enum, address grammar, mechanism list, or validator. In particular
 a published mechanism profile and artifact identity are checked by *constructing
 the upstream models*, so an upstream tightening applies here automatically and

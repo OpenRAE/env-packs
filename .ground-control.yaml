@@ -26,7 +26,7 @@ workflow:
   # contract (ADR 0019). Declared explicitly because the default `make policy`
   # assumes a convention this repo does not follow. A new governance invariant
   # belongs in this list as well as in the suite.
-  policy_command: 'PY=$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 ); "$PY" -m unittest tests.test_dependency_pinning tests.test_workflow_permissions tests.test_codeql_workflow tests.test_scorecard_workflow tests.test_release_workflow_attestation tests.test_release_workflow_tag_signing tests.test_pr_title_guard tests.test_readthedocs_config tests.test_makefile tests.test_ground_control_review_config'
+  policy_command: 'PY=$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 ); "$PY" -m unittest tests.test_dependency_pinning tests.test_workflow_permissions tests.test_codeql_workflow tests.test_gitguardian_workflow tests.test_scorecard_workflow tests.test_release_workflow_attestation tests.test_release_workflow_tag_signing tests.test_pr_title_guard tests.test_readthedocs_config tests.test_makefile tests.test_ground_control_review_config'
   lint_command: python3 -m compileall src tests
   format_command: python3 -m compileall src tests
   # There is no pre-commit framework here -- no .pre-commit-config.yaml and no
@@ -67,6 +67,24 @@ requirements:
 sonarcloud:
   project_key: OpenRAE_env-packs
   organization: raesystem
+routing:
+  stages:
+    architecture_preflight: {provider: claude, model: claude-opus-5-6, effort: medium}
+    codebase_assessment: {provider: claude, model: claude-opus-5-6, effort: medium}
+    design_architecture: {provider: claude, model: claude-opus-5-6, effort: medium}
+    planning: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    implementation: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    clause_mapping: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    quality_assurance: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    transition_reconcile: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    core_review: {provider: claude, model: claude-opus-5-6, effort: medium}
+    security_review: {provider: codex, model: gpt-6-sol, effort: xhigh, access_program: daybreak_blue}
+    review_fix_application: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    publish_repair: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    pr_body: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    ci_repair: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    finding_verification: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    knowledge_ingest: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
 architecture:
   vocabulary:
     patterns:
