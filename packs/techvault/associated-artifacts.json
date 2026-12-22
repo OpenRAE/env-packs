@@ -707,9 +707,9 @@
       "uri": "raes-environment-pack:/publication-supply.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "48cef2b957de91487a93f9b745d7efb9eed1e692743923dfefabfd8f95de14a5"
+        "value": "f1be27f14ba403a6aab2f671f69220ba9deff670ae5b616e306cebe5cb736f50"
       },
-      "size_bytes": 82450,
+      "size_bytes": 82495,
       "created_at": "2026-08-02T00:00:00Z",
       "source": "environment-pack-author",
       "satisfies_refs": [],
@@ -860,22 +860,6 @@
       "sensitivity": "public",
       "description": null
     },
-    "techvault-pack-licenses-npm-mcp-network-package-lock-json": {
-      "artifact_id": "techvault-pack-licenses-npm-mcp-network-package-lock-json",
-      "role": "other",
-      "media_type": "application/json",
-      "uri": "raes-environment-pack:/licenses/npm-mcp-network-package-lock.json",
-      "checksum": {
-        "algorithm": "sha256",
-        "value": "79a724c7e3ca779193f26215aadcdb4ec1f35917c32828200e16cf992b27b6e5"
-      },
-      "size_bytes": 85603,
-      "created_at": "2026-08-02T00:00:00Z",
-      "source": "environment-pack-author",
-      "satisfies_refs": [],
-      "sensitivity": "public",
-      "description": null
-    },
     "techvault-pack-licenses-mariadb-10-11-20-tis620-txt": {
       "artifact_id": "techvault-pack-licenses-mariadb-10-11-20-tis620-txt",
       "role": "other",
@@ -973,5 +957,5 @@
       "description": null
     }
   },
-  "set_digest": "sha256:75ac0d25a13b6ebfd6ea01fe88937405716e11fa1a35c28a4f2efb7d4f80463e"
+  "set_digest": "sha256:14e269b1f25d1760764d1d914ef69f8b9a1884193eb1d412a51724585965985a"
 }

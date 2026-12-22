@@ -118,6 +118,8 @@ For older pack free text, the SBOM also preserves the value in `raes:component-l
 A named-product declaration does not describe the full contents of a container or virtual machine image.
 If you redistribute an image, obtain its image SBOM.
 The pack SBOM references separate upstream SBOMs; it does not merge their contents.
+Publication and verification reject a pack SBOM above 8 MiB or 200,000 JSON values.
+
 Preserve the third-party copyright and license notices with the content that they describe.
 These fields describe inventory and declarations; they give no legal advice.
 

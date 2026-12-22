@@ -33,6 +33,12 @@ from . import validation
 SPEC_VERSION = "1.5"
 BOM_FORMAT = "CycloneDX"
 
+# An SBOM grows with the component count and carries license texts, so the small
+# limits for authored metadata do not fit it. The publisher and the verifier use
+# these same limits, so a published SBOM is always readable.
+SBOM_LIMITS = validation.PackValidationLimits(
+    max_metadata_bytes=8 * 1024 * 1024, max_yaml_nodes=200_000)
+
 _CANONICAL_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 # env-packs property namespace. The RAES set digest is the pack-release subject;
@@ -278,6 +284,16 @@ def _append_coverage_diagnostics(
     )
 
 
+def _within_limits(document: dict[str, object]) -> bool:
+    """Return whether the verifier can read this document."""
+
+    try:
+        validation._check_json_shape(document, SBOM_LIMITS)
+    except ValueError:
+        return False
+    return len(sbom_bytes(document)) <= SBOM_LIMITS.max_metadata_bytes
+
+
 def validate_sbom_document(
     document: object,
     *,
@@ -299,6 +315,8 @@ def validate_sbom_document(
     if not isinstance(document, dict):
         return [validation.Diagnostic("sbom.not-an-object", path="$")]
     diagnostics: list[validation.Diagnostic] = []
+    if not _within_limits(document):
+        diagnostics.append(validation.Diagnostic("sbom.limit-exceeded", path="$"))
     _append_format_diagnostics(document, diagnostics)
     component = _metadata_component(document)
     _append_subject_diagnostics(component, expected_name, expected_version, diagnostics)
@@ -309,6 +327,7 @@ def validate_sbom_document(
 
 __all__ = [
     "BOM_FORMAT",
+    "SBOM_LIMITS",
     "SPEC_VERSION",
     "generate_sbom",
     "sbom_bytes",

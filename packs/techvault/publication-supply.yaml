@@ -1603,7 +1603,8 @@ component_boundary:
   name: zod
   version: 4.3.6
   license: MIT
-  license_evidence: licenses/npm-mcp-network-package-lock.json
-  description: License from node_modules/zod in the bundled mcp-network npm lock; no registry source URL
-    is recorded in that entry.
+  license_evidence: https://registry.npmjs.org/zod/-/zod-4.3.6.tgz
+  source_url: https://registry.npmjs.org/zod/-/zod-4.3.6.tgz
+  description: Dependency pinned by bundled npm locks. License supplied from the matching upstream npm
+    package.
   provenance: assets/content/mcp-blue-sources.tar#mcp-network/package-lock.json

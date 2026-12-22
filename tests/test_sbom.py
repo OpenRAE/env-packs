@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import pathlib
+import tempfile
 import unittest
+from unittest import mock
 
-from raes_env_packs import sbom
+from raes_env_packs import sbom, validation, verify
 from raes_env_packs.component_boundary import Component
 
 _SET_DIGEST = "sha256:" + "a" * 64
@@ -179,6 +182,43 @@ class ValidationTests(unittest.TestCase):
     def test_non_cyclonedx_document_is_rejected(self) -> None:
         codes = {d.code for d in self._validate({"bomFormat": "SPDX", "specVersion": "2.3"})}
         self.assertIn("sbom.format", codes)
+
+
+class SizeLimitTests(unittest.TestCase):
+    """The publisher and the verifier apply the same SBOM limits."""
+
+    def _codes(self, document) -> set[str]:
+        refs = frozenset(c["bom-ref"] for c in document["components"])
+        return {d.code for d in sbom.validate_sbom_document(
+            document, expected_name="techvault", expected_version="0.1.0",
+            expected_set_digest=_SET_DIGEST, expected_component_refs=refs)}
+
+    def test_published_sbom_above_the_metadata_limits_is_readable(self) -> None:
+        rows = [_component(id=f"c{i}", ref=f"registry.example/app{i}") for i in range(600)]
+        document = _generate(rows + [_component(
+            id="text", ref="text", license_evidence="licenses/a.txt",
+            license_text="a" * validation.PackValidationLimits().max_metadata_bytes)])
+        with self.assertRaises(ValueError):
+            validation._check_json_shape(document, validation.PackValidationLimits())
+        self.assertEqual(self._codes(document), set())
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "a.cdx.json").write_bytes(sbom.sbom_bytes(document))
+            (root / "release.yaml").write_text("evidence:\n  sbom:\n    path: a.cdx.json\n")
+            self.assertEqual(verify.load_release_evidence(root)[1], document)
+
+    def test_sbom_above_its_own_limits_is_not_published_or_read(self) -> None:
+        document = _generate([_component()])
+        for field, value in (("max_metadata_bytes", 100), ("max_yaml_nodes", 10)):
+            limits = validation.PackValidationLimits(**{field: value})
+            with self.subTest(field=field), mock.patch.object(sbom, "SBOM_LIMITS", limits):
+                self.assertEqual(self._codes(document), {"sbom.limit-exceeded"})
+                with tempfile.TemporaryDirectory() as directory:
+                    root = pathlib.Path(directory)
+                    (root / "a.cdx.json").write_bytes(sbom.sbom_bytes(document))
+                    (root / "release.yaml").write_text("evidence:\n  sbom:\n    path: a.cdx.json\n")
+                    self.assertIsNone(verify.load_release_evidence(root)[1])
+
 
 
 if __name__ == "__main__":
