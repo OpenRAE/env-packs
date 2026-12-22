@@ -99,14 +99,64 @@ def _hex(digest: str | None) -> str | None:
     return None
 
 
+def _license_expression(component: component_boundary.Component) -> str:
+    """Return the canonical expression, or ``NOASSERTION`` when it is not valid."""
+
+    try:
+        return licensing.canonical_expression(component.license or "NOASSERTION")
+    except ValueError:
+        return "NOASSERTION"
+
+
+def _component_properties(
+    component: component_boundary.Component, expression: str
+) -> list[dict[str, str]]:
+    """Render the env-packs properties of one component in a stable order."""
+
+    values = {
+        _PROP_SCOPE: component.scope,
+        _PROP_AUTHORITY: component.authority,
+        _PROP_KIND: component.kind,
+        _PROP_REF: component.ref,
+    }
+    if component.provenance:
+        values[_PROP_PROVENANCE] = component.provenance
+    if expression != "NOASSERTION":
+        values["raes:license-permissive"] = str(licensing.is_permissive(expression)).lower()
+    elif component.license and component.license != "NOASSERTION":
+        values["raes:component-license-declared"] = component.license
+    return [{"name": name, "value": value} for name, value in sorted(values.items())]
+
+
+def _external_references(component: component_boundary.Component) -> list[dict[str, str]]:
+    """Render the license evidence, source, and upstream SBOM locations."""
+
+    references = []
+    if component.license_evidence and licensing.is_https_url(component.license_evidence):
+        references.append({"type": "license", "url": component.license_evidence})
+    if component.source_url:
+        references.append({"type": "distribution", "url": component.source_url, "comment": "source"})
+    if component.upstream_sbom:
+        # Reference the independently scoped upstream SBOM; never flatten it into
+        # this generated document (ADR 0037). It stays an associated artifact
+        # with its own subject, scope, digest, and provenance.
+        references.append(
+            {"type": "bom", "url": f"raes-associated-artifact:{component.upstream_sbom}"})
+    return references
+
+
 def _component_entry(component: component_boundary.Component) -> dict[str, object]:
     """Render one declared component as a CycloneDX component object."""
 
+    expression = _license_expression(component)
     entry: dict[str, object] = {
         "type": _KIND_TO_TYPE.get(component.kind, "library"),
         "bom-ref": component.id,
         "name": component.name or component.ref,
         "scope": _SCOPE_TO_CDX.get(component.scope, "optional"),
+        "licenses": ([{"expression": expression}] if expression != "NOASSERTION"
+                     else [{"license": {"name": "NOASSERTION"}}]),
+        "properties": _component_properties(component, expression),
     }
     if component.version:
         entry["version"] = component.version
@@ -115,45 +165,13 @@ def _component_entry(component: component_boundary.Component) -> dict[str, objec
     hex_digest = _hex(component.digest)
     if hex_digest is not None:
         entry["hashes"] = [{"alg": "SHA-256", "content": hex_digest}]
-    try:
-        expression = licensing.canonical_expression(component.license or "NOASSERTION")
-    except ValueError:
-        expression = "NOASSERTION"
-    entry["licenses"] = ([{"expression": expression}] if expression != "NOASSERTION"
-                         else [{"license": {"name": "NOASSERTION"}}])
-    properties = [
-        {"name": _PROP_SCOPE, "value": component.scope},
-        {"name": _PROP_AUTHORITY, "value": component.authority},
-        {"name": _PROP_KIND, "value": component.kind},
-        {"name": _PROP_REF, "value": component.ref},
-    ]
-    if component.provenance:
-        properties.append({"name": _PROP_PROVENANCE, "value": component.provenance})
-    if expression != "NOASSERTION":
-        properties.append({"name": "raes:license-permissive",
-                           "value": str(licensing.is_permissive(expression)).lower()})
-    elif component.license and component.license != "NOASSERTION":
-        properties.append({"name": "raes:component-license-declared", "value": component.license})
-    entry["properties"] = properties
-    references = []
-    if component.license_evidence and licensing.is_https_url(component.license_evidence):
-        references.append({"type": "license", "url": component.license_evidence})
     if component.license_text:
         entry["evidence"] = {"licenses": [{"license": {
             "name": expression, "text": {"content": component.license_text,
                                           "contentType": "text/plain"}}}]}
-    if component.source_url:
-        references.append({"type": "distribution", "url": component.source_url, "comment": "source"})
-    if component.upstream_sbom:
-        # Reference the independently scoped upstream SBOM; never flatten it into
-        # this generated document (ADR 0037). It stays an associated artifact
-        # with its own subject, scope, digest, and provenance.
-        references.extend([
-            {"type": "bom", "url": f"raes-associated-artifact:{component.upstream_sbom}"}
-        ])
+    references = _external_references(component)
     if references:
         entry["externalReferences"] = references
-    entry["properties"].sort(key=lambda item: (item["name"], item["value"]))
     return entry
 
 

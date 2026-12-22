@@ -26,12 +26,26 @@ class PackFilesystemError(ValueError):
 
 
 @dataclasses.dataclass(frozen=True)
-class ArchiveLimits:
+class ArchiveLimits(object):
     """Shared bounds for distribution and in-memory archive inspection."""
 
     max_members: int = 8192
     max_member_bytes: int = 256 * 1024 * 1024
     max_total_bytes: int = 1024 * 1024 * 1024
+
+
+def _checked_member_path(
+    member: tarfile.TarInfo, limits: ArchiveLimits, error_type: type[ValueError]
+) -> str:
+    """Return a member's normalized path after its type, path, and size checks."""
+
+    if not (member.isfile() or member.isdir()):
+        _fail(error_type, "archive contains a link or unsupported member")
+    name = member.name.rstrip("/") if member.isdir() else member.name
+    rel = "." if member.isdir() and name == "." else normalize_relpath(name, error_type=error_type)
+    if member.size < 0 or member.size > limits.max_member_bytes:
+        _fail(error_type, "archive member exceeds the size limit")
+    return rel
 
 
 def archive_members(
@@ -46,12 +60,7 @@ def archive_members(
     for count, member in enumerate(tar, 1):
         if count > active.max_members:
             _fail(error_type, "archive exceeds the member-count limit")
-        if not (member.isfile() or member.isdir()):
-            _fail(error_type, "archive contains a link or unsupported member")
-        name = member.name.rstrip("/") if member.isdir() else member.name
-        rel = "." if member.isdir() and name == "." else normalize_relpath(name, error_type=error_type)
-        if member.size < 0 or member.size > active.max_member_bytes:
-            _fail(error_type, "archive member exceeds the size limit")
+        rel = _checked_member_path(member, active, error_type)
         total += member.size
         if total > active.max_total_bytes:
             _fail(error_type, "archive expands beyond the total-size limit")

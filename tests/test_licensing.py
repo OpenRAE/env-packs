@@ -62,6 +62,16 @@ class LicensingTests(unittest.TestCase):
             (root / "LICENSE.txt").symlink_to(root.parent / "foreign")
             self.assertIn("license.evidence-unreadable", licensing.validate_declaration(row, root=root))
 
+    def test_non_string_values_and_blank_text_are_rejected(self):
+        self.assertEqual(licensing.validate_declaration({"license": 7}), ["license.expression-invalid"])
+        self.assertEqual(licensing.validate_declaration({"license_evidence": ""}), ["license.evidence-invalid"])
+        self.assertEqual(licensing.validate_declaration({"source_url": 7}), ["license.source-invalid"])
+        self.assertFalse(licensing.is_https_url("https://[broken"))
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "LICENSE.txt").write_text(" \n")
+            self.assertEqual(licensing.validate_declaration(
+                {"license": "MIT", "license_evidence": "LICENSE.txt"}, root=tmp),
+                ["license.evidence-unreadable"])
 
     def test_lowercase_licenseref_requires_text(self):
         self.assertIn("license.text-required", licensing.validate_declaration(
@@ -109,3 +119,15 @@ class KitLicenseTests(unittest.TestCase):
         self.assertTrue(kits.validate_kit_document(self.document))
         schema = yaml.safe_load((Path(kits.__file__).with_name("resources") / "schemas/kit.schema.yaml").read_text())
         self.assertIn("kit files only", schema["properties"]["license"]["description"])
+
+    def test_missing_or_blank_bundled_evidence_stops_the_kit_load(self):
+        self.document["component_inventory"][0].update(
+            name="Example", version="1", license="LicenseRef-Example",
+            license_evidence="licenses/example.txt")
+        (self.root / "kit.yaml").write_text(yaml.safe_dump(self.document, sort_keys=False))
+        with self.assertRaisesRegex(kits.KitError, "license evidence could not be read"):
+            kits.load_kit_release(self.root)
+        (self.root / "licenses").mkdir()
+        (self.root / "licenses/example.txt").write_text(" \n")
+        with self.assertRaisesRegex(kits.KitError, "license evidence could not be read"):
+            kits.load_kit_release(self.root)

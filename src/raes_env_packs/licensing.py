@@ -31,6 +31,7 @@ def canonical_expression(value: str) -> str:
 
 @lru_cache(maxsize=1)
 def _permissive_ids() -> frozenset[str]:
+    """Return the identifiers that the pinned list rates as permissive."""
     document = json.loads(LIST_PATH.read_bytes())
     return frozenset(
         entry["id"].casefold()
@@ -50,19 +51,23 @@ def is_permissive(expression: str) -> bool:
     allowed = _permissive_ids()
 
     def atom() -> bool:
+        """Evaluate one license or one parenthesized expression."""
         nonlocal position
         token = tokens[position]
         position += 1
         if token == "(":
             result = disjunction()
-            position += 1  # closing parenthesis, already validated by packaging
+            # Skip the closing parenthesis, which packaging already validated.
+            position += 1
         else:
             result = token.casefold() in allowed
         if position < len(tokens) and tokens[position] == "WITH":
-            position += 2  # base license decides; skip the validated exception
+            # The base license decides, so skip the validated exception.
+            position += 2
         return result
 
     def conjunction() -> bool:
+        """Evaluate terms joined by AND."""
         nonlocal position
         result = atom()
         while position < len(tokens) and tokens[position] == "AND":
@@ -72,6 +77,7 @@ def is_permissive(expression: str) -> bool:
         return result
 
     def disjunction() -> bool:
+        """Evaluate conjunctions joined by OR."""
         nonlocal position
         result = conjunction()
         while position < len(tokens) and tokens[position] == "OR":
@@ -105,43 +111,64 @@ def read_license_text(root: str | os.PathLike[str], relative: str) -> str:
         os.close(root_fd)
 
 
+def _read_expression(value: object) -> tuple[str, bool]:
+    """Return the canonical expression, or the given text, and its validity."""
+    if not isinstance(value, str):
+        return "", False
+    try:
+        return canonical_expression(value), True
+    except ValueError:
+        return value, False
+
+
+def _is_bundled_path(evidence: object) -> bool:
+    """Return whether evidence is a safe relative path, not a URL or an option."""
+    if not isinstance(evidence, str) or not evidence or ":" in evidence or evidence.startswith("-"):
+        return False
+    try:
+        return bool(_pack_fs.normalize_relpath(evidence))
+    except ValueError:
+        return False
+
+
+def _has_readable_text(root: str | os.PathLike[str], relative: str) -> bool:
+    """Return whether the bundled file holds readable, non-empty text."""
+    try:
+        return bool(read_license_text(root, relative).strip())
+    except (OSError, ValueError):
+        return False
+
+
+def _evidence_codes(
+    evidence: object, bundled: bool, root: str | os.PathLike[str] | None
+) -> list[str]:
+    """Return the codes for one evidence location."""
+    codes: list[str] = []
+    if bundled:
+        if root is not None and not _has_readable_text(root, str(evidence)):
+            codes.append("license.evidence-unreadable")
+    elif evidence is not None and not (isinstance(evidence, str) and is_https_url(evidence)):
+        codes.append("license.evidence-invalid")
+    return codes
+
+
 def validate_declaration(
     row: Mapping[str, object], *, root: str | os.PathLike[str] | None = None,
     allow_free_text: bool = False,
 ) -> list[str]:
     """Return stable codes; optional old declarations remain valid."""
     errors: list[str] = []
-    expression = row.get("license")
-    if expression is not None:
-        try:
-            if not isinstance(expression, str):
-                raise ValueError
-            expression = canonical_expression(expression)
-        except ValueError:
-            if not allow_free_text:
-                errors.append("license.expression-invalid")
+    expression, valid = "", True
+    if row.get("license") is not None:
+        expression, valid = _read_expression(row["license"])
+    if not valid and not allow_free_text:
+        errors.append("license.expression-invalid")
     evidence = row.get("license_evidence")
-    bundled = False
-    if evidence is not None:
-        if not isinstance(evidence, str) or not evidence:
-            errors.append("license.evidence-invalid")
-        elif not is_https_url(evidence):
-            try:
-                if ":" in evidence or evidence.startswith("-"):
-                    raise ValueError
-                _pack_fs.normalize_relpath(evidence)
-                bundled = True
-            except ValueError:
-                errors.append("license.evidence-invalid")
-            if bundled and root is not None:
-                try:
-                    if not read_license_text(root, evidence).strip():
-                        raise ValueError
-                except (OSError, ValueError, UnicodeError):
-                    errors.append("license.evidence-unreadable")
-    if isinstance(expression, str) and "LicenseRef-" in expression and not bundled:
+    bundled = _is_bundled_path(evidence)
+    errors.extend(_evidence_codes(evidence, bundled, root))
+    if "LicenseRef-" in expression and not bundled:
         errors.append("license.text-required")
     source = row.get("source_url")
-    if source is not None and (not isinstance(source, str) or not is_https_url(source)):
+    if source is not None and not (isinstance(source, str) and is_https_url(source)):
         errors.append("license.source-invalid")
     return errors

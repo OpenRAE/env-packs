@@ -94,9 +94,9 @@ class PublishedReleaseTests(unittest.TestCase):
         refs = {component["bom-ref"] for component in doc["components"]}
         with open(os.path.join(_TECHVAULT, "sdl", "techvault.sdl.yaml"), encoding="utf-8") as fh:
             content = yaml.safe_load(fh)["content"]
-        self.assertTrue(
-            {f"artifact-{item['source']['name']}" for item in content.values() if "source" in item}
-            <= refs)
+        self.assertLessEqual(
+            {f"artifact-{item['source']['name']}" for item in content.values() if "source" in item},
+            refs)
         npm = [c for c in doc["components"] if c["bom-ref"].startswith("npm-")]
         self.assertGreater(len(npm), 300)
         self.assertEqual(len(refs), len(doc["components"]))

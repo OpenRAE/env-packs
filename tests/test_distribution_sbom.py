@@ -44,9 +44,9 @@ class DistributionSbomTests(unittest.TestCase):
     def test_distribution_sbom_excludes_tools(self):
         from tools import distribution_sbom
         for name in ("pip", "hatchling", "cyclonedx-bom"):
+            document = self._document([{"name": name, "version": "1.0"}])
             with self.subTest(name=name), self.assertRaises(ValueError):
-                distribution_sbom.finalize(self._document([{"name": name, "version": "1.0"}]),
-                    self.project, [self.dependency], {"dependency": "MIT"})
+                distribution_sbom.finalize(document, self.project, [self.dependency], {"dependency": "MIT"})
 
     def test_clean_environment_command_is_offline_and_uses_separate_tool(self):
         from tools import distribution_sbom

@@ -632,7 +632,7 @@ def _load_release_document(
             try:
                 if not _read_member(root_fd, evidence, limits).decode("utf-8").strip():
                     raise ValueError
-            except (OSError, ValueError, UnicodeError) as exc:
+            except (OSError, ValueError) as exc:
                 raise KitError("component license evidence could not be read") from exc
     return document
 
