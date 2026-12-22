@@ -100,3 +100,7 @@ updates:
       - dependency-name: "jsonschema"
       - dependency-name: "packaging"
       - dependency-name: "anyio"
+    ignore:
+      # RAES reset its version numbers. Exclude releases from the old sequence.
+      - dependency-name: "raes"
+        versions: ["0.25.0", ">=1"]

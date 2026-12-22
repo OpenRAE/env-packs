@@ -1,7 +1,7 @@
 {
   "schema_version": "associated-artifact-manifest/v1",
   "manifest_id": "ai-escape-lab-associated-artifacts",
-  "manifest_version": "7.3.0",
+  "manifest_version": "0.0.0",
   "canonicalization_profile": "associated-artifact-set/v1",
   "scope": "scenario",
   "parent_ref": {
@@ -643,7 +643,7 @@
       "uri": "raes-environment-pack:/pack.compatibility.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "3f20d24494f9e70871020b5073b4de2d0453c6cea5ab7722b807ab1a7c566880"
+        "value": "3b47cd5961a8b63fc13690a2efa3e7fd7308510e8929794ad98dd6f555718ea0"
       },
       "size_bytes": 4928,
       "created_at": "2026-10-06T00:00:00Z",
@@ -659,7 +659,7 @@
       "uri": "raes-environment-pack:/pack.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "dc56b2c1359b4a5aca467a34e05d4ca290df63e0768ae1ab772708c0c1c7b34a"
+        "value": "7a706ff1513f7f280d543c3c453a71ed6571dd5bf18fe06ee934daebd731c2ea"
       },
       "size_bytes": 610,
       "created_at": "2026-10-06T00:00:00Z",
@@ -813,5 +813,5 @@
       "description": null
     }
   },
-  "set_digest": "sha256:f5b280358bdd206162c5f4d439ad4253ce8503e9fb2ae3ffebb5b60fd8142b97"
+  "set_digest": "sha256:5d8fcfb9b6b5b926c21713dde43c963d6726eb8e21558f5212e78e00c86708a7"
 }

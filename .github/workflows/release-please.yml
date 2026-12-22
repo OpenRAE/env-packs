@@ -8,7 +8,7 @@ name: Release Please
 # the Release Please-owned version transition, creates a keyless-Sigstore-signed
 # annotated tag after the read-only build and license checks. Publication
 # verifies the checked bytes, attests every file, creates the GitHub Release,
-# and publishes the same distributions to PyPI via OIDC (ADR 0048). No signing
+# and publishes the same distributions to PyPI via OIDC (ADR 0050). No signing
 # key is stored; nothing is hand-run; feature PRs never edit CHANGELOG.md.
 #
 # The release PR is opened by GITHUB_TOKEN, so required CI checks don't auto-run
@@ -173,41 +173,9 @@ jobs:
             --merged-pr-labels-file pr-labels.txt \
             --github-output "${GITHUB_OUTPUT}"
 
-  # Every pack carries the package version (ADR 0045). A release target whose
-  # packs do not fails here, before the tag is signed or anything is published
-  # (#544).
-  verify-pack-versions:
-    name: Verify pack versions match the release
-    needs: [detect-release]
-    if: needs.detect-release.outputs.release == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ needs.detect-release.outputs.target }}
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
-
-      - name: Install hash-locked tooling and the package
-        run: |
-          set -euo pipefail
-          python -m pip install --require-hashes -r requirements/runtime.txt
-          python -m pip install --require-hashes -r requirements/build.txt
-          python -m pip install --no-deps --no-build-isolation -e .
-
-      - name: Check every pack carries the release version
-        run: python tools/sync_pack_versions.py --check
-
   build:
     name: Build and check release licenses
-    needs: [detect-release, verify-pack-versions]
+    needs: [detect-release]
     if: needs.detect-release.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -264,6 +232,21 @@ jobs:
           mkdir "${RUNNER_TEMP}/runtime-wheels"
           python -m pip download --require-hashes --no-deps --only-binary :all: -r requirements/runtime.txt --dest "${RUNNER_TEMP}/runtime-wheels"
 
+      # Source packs carry a placeholder version, so the release PR is complete
+      # when Release Please opens it (ADR 0048). Write the release version and
+      # digests into the checkout before the build, so a failure here
+      # publishes nothing. The tool runs in its own environment to keep the
+      # editable package out of the SBOM environment.
+      - name: Write the release version into every pack
+        run: |
+          set -euo pipefail
+          python -m venv "${RUNNER_TEMP}/pack-versions"
+          tool_python="${RUNNER_TEMP}/pack-versions/bin/python"
+          "${tool_python}" -m pip install --require-hashes -r requirements/runtime.txt
+          "${tool_python}" -m pip install --require-hashes -r requirements/build.txt
+          "${tool_python}" -m pip install --no-deps --no-build-isolation -e .
+          "${tool_python}" tools/sync_pack_versions.py
+
       - name: Recover attested public release files
         id: recovery
         env:
@@ -287,6 +270,23 @@ jobs:
       - name: Build sdist + wheel
         if: steps.recovery.outputs.public != 'true'
         run: python -m build --no-isolation --outdir release-files
+
+      # Check the packs in each built artifact, not the checkout, before
+      # anything is attested or published (ADR 0048).
+      - name: Check the built packs carry the release version
+        run: |
+          set -euo pipefail
+          tool_python="${RUNNER_TEMP}/pack-versions/bin/python"
+          wheel="${RUNNER_TEMP}/built-wheel"
+          sdist="${RUNNER_TEMP}/built-sdist"
+          mkdir "${wheel}" "${sdist}"
+          unzip -q release-files/*.whl -d "${wheel}"
+          tar -xzf release-files/*.tar.gz -C "${sdist}" --strip-components=1
+          mv "${wheel}/raes_env_packs/resources/packs" "${wheel}/packs"
+          cp pyproject.toml "${wheel}/pyproject.toml"
+          for root in "${wheel}" "${sdist}"; do
+            "${tool_python}" -c 'import pathlib, sys; from tools.sync_pack_versions import main; sys.exit(main(["--check"], pathlib.Path(sys.argv[1])))' "${root}"
+          done
 
       - name: Install checked package
         run: python -m pip install --no-deps release-files/*.whl
@@ -321,7 +321,7 @@ jobs:
 
   publish:
     name: Sign tag, attest, and publish checked files
-    needs: [detect-release, verify-pack-versions, build]
+    needs: [detect-release, build]
     if: needs.detect-release.outputs.release == 'true'
     runs-on: ubuntu-latest
     environment: pypi
@@ -577,77 +577,3 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-
-  # Every pack carries the package version (ADR 0045). Release Please rewrites
-  # pyproject.toml but cannot recompute pack checksums, so after each release PR
-  # update this job writes the new version into every pack, refreshes the pack
-  # digests, and pushes one commit to the release PR branch.
-  sync-pack-versions:
-    name: Match pack versions to the release PR
-    needs: [release-please, resume-release-please]
-    if: >-
-      !cancelled() &&
-      (needs.release-please.result == 'success' ||
-       needs.resume-release-please.result == 'success')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write        # push the pack-version commit to the release PR branch
-      pull-requests: read    # find the open release PR
-    env:
-      RELEASE_BRANCH: release-please--branches--main--components--raes-env-packs
-    steps:
-      - name: Find the open release PR
-        id: release-pr
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          count="$(gh pr list --repo "${GITHUB_REPOSITORY}" --state open --base main \
-            --head "${RELEASE_BRANCH}" --json number --jq 'length')"
-          printf 'open=%s\n' "$([ "${count}" -gt 0 ] && echo true || echo false)" >> "${GITHUB_OUTPUT}"
-
-      - name: Check out the release PR branch
-        if: steps.release-pr.outputs.open == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.RELEASE_BRANCH }}
-          persist-credentials: false
-
-      - name: Set up Python
-        if: steps.release-pr.outputs.open == 'true'
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
-
-      # The tool imports raes_env_packs, which reads its own distribution
-      # metadata, so the package itself must be installed (#544). Hash-locked
-      # build tooling builds it without an unpinned isolated build.
-      - name: Install hash-locked tooling and the package
-        if: steps.release-pr.outputs.open == 'true'
-        run: |
-          set -euo pipefail
-          python -m pip install --require-hashes -r requirements/runtime.txt
-          python -m pip install --require-hashes -r requirements/build.txt
-          python -m pip install --no-deps --no-build-isolation -e .
-
-      - name: Write the release version into every pack
-        if: steps.release-pr.outputs.open == 'true'
-        run: python tools/sync_pack_versions.py
-
-      - name: Push the pack versions to the release PR
-        if: steps.release-pr.outputs.open == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          if git diff --quiet; then
-            echo "Every pack already carries the release version."
-            exit 0
-          fi
-          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packs
-          git commit -m "chore: set pack versions to ${version}"
-          gh auth setup-git
-          git push origin "HEAD:refs/heads/${RELEASE_BRANCH}"

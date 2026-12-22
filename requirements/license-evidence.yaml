@@ -120,15 +120,15 @@ records:
     license: MIT
     evidence_url: https://raw.githubusercontent.com/yaml/libyaml/0.2.5/License
 - name: raes
-  version: 11.0.0
-  sha256: 8c6b6adfbf63c2ea31cb1af525e2ba1aaeb72a68ed4dd54608737901b2ba73f8
+  version: 0.15.0
+  sha256: 9cabc2362c16c56bac1e0ebf6efa5f897e29dd75c22bfa3189fe3b7ad5a82b49
   license: MIT AND Apache-2.0
-  evidence_url: https://github.com/OpenRAE/rae/blob/5521be68322a9ca58e3efb33339e78d8513f5722/LICENSE
+  evidence_url: https://github.com/OpenRAE/rae/blob/ca2efb5289b28d09f006825f941e9a435f9cb03f/LICENSE
   review: 'METADATA has no license expression and the wheel omits the project LICENSE. Matched the supplied
     PyPI provenance statement subject and SHA-256 to this wheel; the publisher is OpenRAE/rae and the
-    certificate records revision 5521be68322a9ca58e3efb33339e78d8513f5722. Examined the supplied LICENSE
+    certificate records revision ca2efb5289b28d09f006825f941e9a435f9cb03f. Examined the supplied LICENSE
     from that revision: MIT, SHA-256 fa51e511ad8df1c0a68f50872e220a4d5e7afe1b4fa97a39d652d93b7ece262c.
-    Also examined bundled THIRD_PARTY_NOTICES.md (MIT notices). The MITRE ATLAS tactic data states Apache-2.0. The MITRE ATT&CK tactic data is not software; its license_notice and license_url name the MITRE ATT&CK terms of use, which this software expression does not cover. This review parses supplied provenance and does not
+    Also examined bundled THIRD_PARTY_NOTICES.md: MIT notices, and a BSD-3-Clause notice for the optional pg8000 dependency, which the wheel does not contain. The MITRE ATLAS tactic data states Apache-2.0. The MITRE ATT&CK tactic data is not software; its license_notice and license_url name the MITRE ATT&CK terms of use, which this software expression does not cover. This review parses supplied provenance and does not
     independently verify its signature. No native libraries, embedded SBOM, .libs directory or nested
     archive.'
 - name: rfc8785

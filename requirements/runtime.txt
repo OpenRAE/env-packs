@@ -736,9 +736,9 @@ pyyaml==6.0.3 \
     #   -r requirements/runtime.in
     #   raes
     #   uvicorn
-raes==11.0.0 \
-    --hash=sha256:8c6b6adfbf63c2ea31cb1af525e2ba1aaeb72a68ed4dd54608737901b2ba73f8 \
-    --hash=sha256:f66e5101cc46c036caba2502e1375b932aa2123e3a1607a940417fee8bb7487c
+raes==0.15.0 \
+    --hash=sha256:8496de1db2040b8f9ce3c1a5dc6a8d5e6bfee9848bdba4b27d5583e0b9c13c16 \
+    --hash=sha256:9cabc2362c16c56bac1e0ebf6efa5f897e29dd75c22bfa3189fe3b7ad5a82b49
     # via -r requirements/runtime.in
 referencing==0.37.0 \
     --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231 \

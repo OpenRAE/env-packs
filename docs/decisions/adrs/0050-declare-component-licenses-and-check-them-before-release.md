@@ -1,11 +1,12 @@
-# ADR 0048 — Declare component licenses and check them before release
+# ADR 0050 — Declare component licenses and check them before release
 
 - Status: Accepted
 - Date: 2026-12-22
 - Amends: [ADR 0004](0004-sbom-and-supply-chain.md) (distribution SBOM scope),
   [ADR 0015](0015-attest-python-distribution-build-provenance.md) (build location),
-  [ADR 0023](0023-recover-interrupted-signed-releases.md) (retry bytes), and
-  [ADR 0037](0037-compose-verified-pack-distribution-from-existing-authorities.md) (kit scopes in the pack SBOM)
+  [ADR 0023](0023-recover-interrupted-signed-releases.md) (retry bytes),
+  [ADR 0037](0037-compose-verified-pack-distribution-from-existing-authorities.md) (kit scopes in the pack SBOM), and
+  [ADR 0048](0048-write-pack-versions-at-package-build.md) (job that writes the pack versions)
 - Coordination: OpenRAE/env-packs issue 708
 
 ## Context
@@ -65,6 +66,8 @@ The repository code and its required Python dependencies must have permissive li
 ### Check, then tag, then publish the same files
 
 - A read-only `build` job makes the files, checks them, and gives them to `publish`.
+- The `build` job writes the package version into every pack before it builds the files.
+  It also checks the packs in the built files.
 - `publish` compares the SHA-256 values before it creates the tag. It does not build.
 - One command creates the GitHub Release with all files. PyPI publication follows.
 - A published GitHub Release is the source for a retry.

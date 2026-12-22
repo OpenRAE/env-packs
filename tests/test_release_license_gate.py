@@ -34,9 +34,8 @@ class ReleaseLicenseWorkflowTests(unittest.TestCase):
         self.assertIn('test_locked_runtime_closure_passes', run)
         self.assertIn('pip download --require-hashes --no-deps --only-binary :all:', run)
 
-    def test_verify_requires_licenses_on_merge_groups(self):
+    def test_verify_requires_licenses(self):
         data = workflow('ci.yml')
-        self.assertIn('merge_group', data.get('on', data.get(True)))
         self.assertIn('licenses', data['jobs']['verify']['needs'])
         self.assertIn('needs.licenses.result', str(data['jobs']['verify']))
 

@@ -26,7 +26,7 @@ before it creates the release tag, and shall publish the files that it checked.
 
 Issue #708 lets consumers select, reject, or redistribute components from the
 license data in the SBOM. This requirement anchors the CI and release license
-checks. ADR 0048 records the decisions.
+checks. ADR 0050 records the decisions.
 
 ## Traceability
 
@@ -50,7 +50,7 @@ checks. ADR 0048 records the decisions.
 - IMPLEMENTS → CONFIG `packs/ai-escape-lab/publication-supply.yaml`
 - IMPLEMENTS → CONFIG `packs/techvault/publication-supply.yaml`
 - IMPLEMENTS → CONFIG `packs/techvault-participant-study/publication-supply.yaml`
-- IMPLEMENTS → ADR `docs/decisions/adrs/0048-declare-component-licenses-and-check-them-before-release.md`
+- IMPLEMENTS → ADR `docs/decisions/adrs/0050-declare-component-licenses-and-check-them-before-release.md`
 - IMPLEMENTS → DOCUMENTATION `docs/public/kits.md`
 - IMPLEMENTS → DOCUMENTATION `docs/public/environment-packs.md`
 - IMPLEMENTS → DOCUMENTATION `docs/public/distribution.md`

@@ -1,7 +1,7 @@
 {
   "schema_version": "associated-artifact-manifest/v1",
   "manifest_id": "techvault-associated-artifacts",
-  "manifest_version": "7.3.0",
+  "manifest_version": "0.0.0",
   "canonicalization_profile": "associated-artifact-set/v1",
   "scope": "scenario",
   "parent_ref": {
@@ -547,7 +547,7 @@
       "uri": "raes-environment-pack:/pack.compatibility.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "36a581495729cc28f66cbf4c6ec077e1b5ad243bb3beb5d676cd5cb092e7a9a3"
+        "value": "f98b155b001538573c0e78e47c3833cd22af0c8b0a15d66973bcbda0592e86f8"
       },
       "size_bytes": 1571,
       "created_at": "2026-08-02T00:00:00Z",
@@ -563,7 +563,7 @@
       "uri": "raes-environment-pack:/pack.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "af41286c7fa30621af1466ed2710a1a92501a1f134874cb20323373554258c07"
+        "value": "38e7ae7ce7f3b7fffdab665ab5a8f67d19db8fc762cf84457227bfd3a6b1ea95"
       },
       "size_bytes": 586,
       "created_at": "2026-08-02T00:00:00Z",
@@ -595,7 +595,7 @@
       "uri": "raes-environment-pack:/sdl/techvault.bindings.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "4b7a0957e856a779a5d9726b1b4ddb2f11f2e7c9c33fcccabc3d6942290adf87"
+        "value": "a1bb1503a109464ebfc3a5867161ae41614ade4384f5554f388486c693937509"
       },
       "size_bytes": 44611,
       "created_at": "2026-09-13T00:00:00Z",
@@ -627,7 +627,7 @@
       "uri": "raes-environment-pack:/sdl/techvault.sdl.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "5b73a77bad161076a037efb22330d2d3263e5b7aa19694d6559d466581162d3c"
+        "value": "ea3793a5e7c2597d02f504ee73d1a0a85a2e68089976a1c5637bd4ea2755c4c4"
       },
       "size_bytes": 137228,
       "created_at": "2026-08-02T00:00:00Z",
@@ -973,5 +973,5 @@
       "description": null
     }
   },
-  "set_digest": "sha256:56a299624a113b29a562dc73c6c1f1bcdfc040a84752d4a6c1f3444101ee2518"
+  "set_digest": "sha256:75ac0d25a13b6ebfd6ea01fe88937405716e11fa1a35c28a4f2efb7d4f80463e"
 }

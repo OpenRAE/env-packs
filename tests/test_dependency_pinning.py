@@ -38,6 +38,7 @@ import unittest
 
 import yaml
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 
@@ -487,6 +488,22 @@ class LockMatchesProjectMetadataTests(unittest.TestCase):
         }
         self.assertEqual(allowed, declared, 'the "/" entry must allow exactly the declared dependencies')
         self.assertLessEqual(declared, ignored, 'the "/requirements" entry must ignore the declared dependencies')
+
+    def test_dependabot_ignores_raes_versions_from_before_the_reset(self) -> None:
+        config = yaml.safe_load((_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
+        entry = next(
+            u for u in config["updates"]
+            if u["package-ecosystem"] == "pip" and u["directory"] == "/"
+        )
+        rule = next(i for i in entry["ignore"] if i["dependency-name"] == "raes")
+        ignored = [
+            SpecifierSet(f"=={spec}" if spec[0].isdigit() else spec)
+            for spec in rule["versions"]
+        ]
+        self.assertEqual(
+            [any(version in spec for spec in ignored) for version in ("0.25.0", "13.0.0", "0.15.0")],
+            [True, True, False],
+        )
 
     def test_declared_floor_is_not_rewritten_as_a_lock(self) -> None:
         # Guardrail from the #142 architecture preflight: this package is a

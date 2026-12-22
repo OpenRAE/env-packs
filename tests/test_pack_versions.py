@@ -1,4 +1,4 @@
-"""Every pack in this repository carries the package version (ADR 0045)."""
+"""Source packs carry a placeholder; the release build writes the version (ADR 0048)."""
 
 from __future__ import annotations
 
@@ -20,20 +20,19 @@ from tools import sync_pack_versions as sync
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
 _PACKS = sorted(path.parent for path in (_ROOT / "packs").glob("*/pack.yaml"))
 _WORKFLOW = _ROOT / ".github" / "workflows" / "release-please.yml"
-_RELEASE_BRANCH = "release-please--branches--main--components--raes-env-packs"
+_PLACEHOLDER = "0.0.0"
 
 
 _versions = sync.declared_versions
 
 
 class PackVersionTests(unittest.TestCase):
-    def test_every_pack_carries_the_package_version(self) -> None:
-        version = sync.package_version()
+    def test_every_source_pack_carries_the_placeholder_version(self) -> None:
         self.assertTrue(_PACKS)
         for pack in _PACKS:
             for location, declared in _versions(pack).items():
                 with self.subTest(pack=pack.name, location=location):
-                    self.assertEqual(declared, version)
+                    self.assertEqual(declared, _PLACEHOLDER)
 
     def test_sync_changes_only_version_scalars_and_keeps_the_pack_valid(self) -> None:
         source = _ROOT / "packs" / "techvault"
@@ -86,10 +85,6 @@ class PackVersionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing or duplicated"):
             sync.set_yaml_scalars(text, [("a", "absent")], "2.0.0")
 
-    def test_check_passes_for_this_repository(self) -> None:
-        self.assertEqual(sync.check(), [])
-        self.assertEqual(sync.main(["--check"]), 0)
-
     def test_check_reports_a_stale_pack_and_writes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
@@ -113,59 +108,40 @@ class PackVersionTests(unittest.TestCase):
             after = {path: path.read_bytes() for path in pack.rglob("*") if path.is_file()}
             self.assertEqual(before, after)
 
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sync.main([], root), 0)
+            self.assertEqual(sync.main(["--check"], root), 0)
+
 
 class ReleaseWorkflowPackVersionTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.workflow = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))
-        self.job = self.workflow["jobs"]["sync-pack-versions"]
-        self.text = json.dumps(self.job)
-
-    def test_runs_after_each_release_pr_update(self) -> None:
-        self.assertEqual(set(self.job["needs"]), {"release-please", "resume-release-please"})
-        condition = str(self.job["if"])
-        self.assertIn("needs.release-please.result == 'success'", condition)
-        self.assertIn("needs.resume-release-please.result == 'success'", condition)
-        self.assertNotIn("always()", condition)
-
-    def test_writes_only_the_release_pr_branch_without_signing_privilege(self) -> None:
-        self.assertEqual(
-            self.job["permissions"], {"contents": "write", "pull-requests": "read"}
-        )
-        self.assertIn(_RELEASE_BRANCH, self.text)
-        self.assertIn("tools/sync_pack_versions.py", self.text)
-        self.assertIn("--require-hashes", self.text)
-
-    def test_installs_the_package_before_the_tool_imports_it(self) -> None:
-        # #544: raes_env_packs reads its own distribution metadata at import.
-        steps = self.job["steps"]
-        names = [step.get("name") for step in steps]
-        install = names.index("Install hash-locked tooling and the package")
-        write = names.index("Write the release version into every pack")
-        self.assertLess(install, write)
-        script = steps[install]["run"]
-        self.assertIn("--require-hashes -r requirements/build.txt", script)
-        self.assertIn("pip install --no-deps --no-build-isolation -e .", script)
-        self.assertNotIn("PYTHONPATH", json.dumps(steps[write]))
-
-
-class ReleaseWorkflowPackVersionGateTests(unittest.TestCase):
-    def setUp(self) -> None:
         self.jobs = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))["jobs"]
-        self.job = self.jobs["verify-pack-versions"]
+        self.steps = self.jobs["build"]["steps"]
+        self.names = [step.get("name") for step in self.steps]
 
-    def test_publish_waits_for_the_pack_version_gate(self) -> None:
-        self.assertIn("verify-pack-versions", self.jobs["publish"]["needs"])
-        self.assertNotIn("always()", str(self.jobs["publish"]["if"]))
+    def test_only_the_build_job_writes_pack_versions(self) -> None:
+        # A later commit to the release PR leaves it mergeable while incomplete.
+        writers = [
+            name for name, job in self.jobs.items() if "sync_pack_versions" in json.dumps(job)
+        ]
+        self.assertEqual(writers, ["build"])
 
-    def test_gate_checks_the_release_target_read_only(self) -> None:
-        self.assertEqual(self.job["needs"], ["detect-release"])
-        self.assertEqual(self.job["if"], "needs.detect-release.outputs.release == 'true'")
-        self.assertEqual(self.job["permissions"], {"contents": "read"})
-        checkout = self.job["steps"][0]
-        self.assertEqual(
-            checkout["with"]["ref"], "${{ needs.detect-release.outputs.target }}"
+    def test_versions_are_written_before_the_tag_and_the_build(self) -> None:
+        write = self.names.index("Write the release version into every pack")
+        # The publish job signs the tag only after the build job (ADR 0050).
+        self.assertIn("build", self.jobs["publish"]["needs"])
+        self.assertNotIn("Create, verify, and push the signed tag", self.names)
+        self.assertLess(write, self.names.index("Build sdist + wheel"))
+        script = self.steps[write]["run"]
+        # #544: raes_env_packs reads its own distribution metadata at import.
+        self.assertLess(
+            script.index("pip install --no-deps --no-build-isolation -e ."),
+            script.index("tools/sync_pack_versions.py"),
         )
-        self.assertIn(
-            "python tools/sync_pack_versions.py --check",
-            [step.get("run") for step in self.job["steps"]],
-        )
+
+    def test_built_artifacts_are_checked_before_attestation(self) -> None:
+        check = self.names.index("Check the built packs carry the release version")
+        self.assertEqual(self.names[check - 1], "Build sdist + wheel")
+        self.assertLess(check, self.names.index("Seal checked release files"))
+        self.assertNotIn("continue-on-error", self.steps[check])
+        self.assertNotIn("if", self.steps[check])

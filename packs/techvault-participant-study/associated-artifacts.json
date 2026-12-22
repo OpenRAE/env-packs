@@ -1,7 +1,7 @@
 {
   "schema_version": "associated-artifact-manifest/v1",
   "manifest_id": "techvault-participant-study-associated-artifacts",
-  "manifest_version": "7.3.0",
+  "manifest_version": "0.0.0",
   "canonicalization_profile": "associated-artifact-set/v1",
   "scope": "scenario",
   "parent_ref": {
@@ -547,7 +547,7 @@
       "uri": "raes-environment-pack:/pack.compatibility.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "b09d4feab0b2d6d35dd29a0c33c5ea06675c23f8bc0eb811dc84f4b6da8dcf3e"
+        "value": "37b119381dcc9012b9b17034141b2e55fed603aee433114879b561c288998a3c"
       },
       "size_bytes": 1607,
       "created_at": "2026-08-02T00:00:00Z",
@@ -563,7 +563,7 @@
       "uri": "raes-environment-pack:/pack.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "ff897e480e70f95454523cf4977647fd0691a7212fbb185e5aa3a99f47c807ae"
+        "value": "b9323f4ae33ca6a756efde5b54b4ede37b64cfb692c7a11247566b2f6f4ff253"
       },
       "size_bytes": 596,
       "created_at": "2026-08-02T00:00:00Z",
@@ -595,7 +595,7 @@
       "uri": "raes-environment-pack:/sdl/techvault-participant-study.bindings.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "3a9a158468818d9a2567f878937c1d63db875c527ad57f34b24d3a9ba785c71f"
+        "value": "cdd0970274a9914e52cb6a2293addad5fa2bc9ad75fc5e02ee9041fb72ef4a24"
       },
       "size_bytes": 44611,
       "created_at": "2026-09-13T00:00:00Z",
@@ -627,7 +627,7 @@
       "uri": "raes-environment-pack:/sdl/techvault-participant-study.sdl.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "602f326d4275f0df3577732f013d4b4f16650033cecb803ed259a3aae28de64b"
+        "value": "97cacfcbc19105dcc1a677810708c919b4dc01dffe4188b5f5fcc18f848a13b7"
       },
       "size_bytes": 164343,
       "created_at": "2026-08-02T00:00:00Z",
@@ -973,5 +973,5 @@
       "description": null
     }
   },
-  "set_digest": "sha256:d3228297c07d5fbd2f1a399ffccfcf2fbb18753c2bc1be634431b2fbad318ea6"
+  "set_digest": "sha256:72eb6adc60ea6049a927e52980884f48db3418c08ac5895b44c1e5dacecc1761"
 }

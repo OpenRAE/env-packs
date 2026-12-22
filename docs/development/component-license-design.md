@@ -2,7 +2,7 @@
 
 Issue #708 adds component licenses to kits, packs, and SBOMs.
 It also adds a license gate for the repository code and its Python dependencies.
-[ADR 0048](../decisions/adrs/0048-declare-component-licenses-and-check-them-before-release.md) records the decisions.
+[ADR 0050](../decisions/adrs/0050-declare-component-licenses-and-check-them-before-release.md) records the decisions.
 
 ## Removed kit
 
@@ -210,9 +210,9 @@ The reader checks the embedded SBOM's `metadata.component` and its nested target
 
 | Fact | Value |
 | --- | --- |
-| Package | `raes` 11.0.0, `raes-11.0.0-py3-none-any.whl` |
-| Wheel SHA-256 | `8c6b6adfbf63c2ea31cb1af525e2ba1aaeb72a68ed4dd54608737901b2ba73f8` |
-| Source commit | `5521be68322a9ca58e3efb33339e78d8513f5722`, tag `v11.0.0` in `OpenRAE/rae` |
+| Package | `raes` 0.15.0, `raes-0.15.0-py3-none-any.whl` |
+| Wheel SHA-256 | `9cabc2362c16c56bac1e0ebf6efa5f897e29dd75c22bfa3189fe3b7ad5a82b49` |
+| Source commit | `ca2efb5289b28d09f006825f941e9a435f9cb03f`, tag `v0.15.0` in `OpenRAE/rae` |
 | License | MIT, `LICENSE` at that commit, SHA-256 `fa51e511ad8df1c0a68f50872e220a4d5e7afe1b4fa97a39d652d93b7ece262c` |
 | Bundled MITRE ATLAS data | Apache-2.0, stated in the data file. The recorded expression is `MIT AND Apache-2.0`. |
 | Bundled MITRE ATT&CK data | MITRE ATT&CK terms of use, stated in the data file |
@@ -258,7 +258,7 @@ sequenceDiagram
         B->>G: download files
         B->>B: verify file attestations
     else no GitHub Release
-        B->>B: build files and SBOMs
+        B->>B: write the pack versions, then build files and SBOMs
     end
     B->>B: check content and dependency licenses
     B->>P: files and SHA-256 list
@@ -293,12 +293,12 @@ The retry does not rely on that result.
 
 The workflow no longer uses `--clobber`.
 A Release without the expected files fails closed.
-A release target older than ADR 0048 has no license tool and also fails closed.
+A release target older than ADR 0050 has no license tool and also fails closed.
 
 ## Pull request checks
 
 A new `licenses` job in `ci.yml` builds the files, gets the locked wheels, and runs both checks.
-The job has read-only access, uses hashed installs, and joins the `verify` gate. It thus runs on merge groups.
+The job has read-only access, uses hashed installs, and joins the `verify` gate.
 The existing `audit` job does not change.
 
 ## Content corrections
@@ -438,7 +438,7 @@ Each negative test uses synthetic input in a temporary directory. No LGPL fixtur
 | The SBOM describes runtime only. | A build or SBOM tool in the component list fails. | The main component and each locked package are present. |
 | Checks precede the tag. | A workflow with the check after the tag fails the contract test. | `publish` needs `build` and compares the values. |
 | Retry keeps the same bytes. | `--clobber` or a build step in `publish` fails the contract test. | An existing Release supplies the files. |
-| CI gate is complete. | A `licenses` job outside `verify` fails the topology test. | The job runs on merge groups. |
+| CI gate is complete. | A `licenses` job outside `verify` fails the topology test. | The job runs on every pull request. |
 | Removed text stays removed. | The old Falco identifiers or marker field fail the pack test. | Each Falco priority matches one new severity rule. |
 
 The four Step 5 checks apply as follows:

@@ -1,10 +1,7 @@
-"""Static workflow-contract guard for the ggshield secret scan (ADR 0047).
+"""Static workflow-contract guard for the ggshield secret scan (ADR 0049).
 
-The GitGuardian App posts its check on pull request commits only, so it does
-not report on a dev merge group. ``.github/workflows/gitguardian.yml`` produces
-the GitGuardian context on pull requests and on merge groups with ggshield.
-This module guards that the job runs on both events, scans the commit range of
-each event, fails closed, and does not skip or downgrade a finding.
+This module guards that the job runs on pull requests, scans the commit range,
+fails closed, and does not skip or downgrade a finding.
 
 Action SHA pinning, least-privilege permissions, and hash-locked pip commands
 are whole-repository rules in ``tests/test_workflow_permissions.py`` and
@@ -53,7 +50,7 @@ class GitGuardianWorkflowContractTests(unittest.TestCase):
         self.scan = _scan_step(self.job)
 
     def test_the_context_name_is_stable(self) -> None:
-        # Branch protection requires this context by name. A rename makes the
+        # Branch protection can require this context by name. A rename makes a
         # required context stop reporting.
         self.assertEqual(self.job.get("name"), _CONTEXT)
 
@@ -61,16 +58,6 @@ class GitGuardianWorkflowContractTests(unittest.TestCase):
         self.assertEqual(
             set(self.on["pull_request"]["branches"]), {"dev", "main"},
         )
-
-    def test_runs_on_dev_merge_groups(self) -> None:
-        merge_group = self.on.get("merge_group")
-        self.assertIsInstance(
-            merge_group, dict,
-            "the GitGuardian context must report on each dev merge group, or "
-            "the merge queue never merges (ADR 0047)",
-        )
-        self.assertEqual(merge_group.get("types"), ["checks_requested"])
-        self.assertEqual(merge_group.get("branches"), ["dev"])
 
     def test_the_job_has_no_condition(self) -> None:
         # A condition could skip the scan, and a skipped job does not report
@@ -80,12 +67,10 @@ class GitGuardianWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("continue-on-error", self.job)
         self.assertNotIn("continue-on-error", self.scan)
 
-    def test_scans_the_commit_range_of_each_event(self) -> None:
+    def test_scans_the_commit_range_of_the_pull_request(self) -> None:
         env = self.scan.get("env") or {}
         self.assertIn("github.event.pull_request.base.sha", str(env.get("BASE")))
-        self.assertIn("github.event.merge_group.base_sha", str(env.get("BASE")))
         self.assertIn("github.event.pull_request.head.sha", str(env.get("HEAD")))
-        self.assertIn("github.event.merge_group.head_sha", str(env.get("HEAD")))
         self.assertIn(
             'ggshield secret scan commit-range "$BASE..$HEAD"', self.scan["run"],
         )

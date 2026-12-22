@@ -39,11 +39,12 @@ The `sdl/` directory holds the authored environment as one or more
 
 The validator parses **every** `sdl/*.sdl.yaml` through the installed `raes`
 release, with full semantic validation. A pack that ships no start-state document,
-or any document RAES rejects, fails. The validator checks SDL *through RAES* — this
+or any document RAES rejects, fails. The validator validates SDL *through RAES* — this
 project restates none of the SDL schema.
 
-RAES resolves SDL modules and records them in its lockfile, `raes.lock.json`. A pack's resolver cache lives under `sdl/.raes/module-cache/`.
-The pack's content identity excludes it.
+RAES resolves SDL modules and records them in its lockfile, `raes.lock.json`. A
+pack's resolver cache lives under `sdl/.raes/module-cache/` and does not form part
+of the pack's content identity.
 
 Because SDL is the scenario specification, the smallest valid start state is
 small:
@@ -61,8 +62,8 @@ Every pack ships `docs/provenance-ledger.yaml`, referenced from `pack.yaml`. It 
 the machine-readable record of a pack's content origins:
 
 - **`sources`** — every upstream corpus, tool, dataset, or original design the
-  pack draws on, each with a license and a usage record.
-- **`artifacts`** — the pack's files and their distribution classes.
+  pack draws on, each with a license and how the pack used it.
+- **`artifacts`** — the pack's files, classified by their permitted distribution.
 - **`content_safety`** — attestations that the pack carries no real malware,
   live targets, credentials, or sensitive data. All must be true.
 - **`review`** — the licensing, attribution, sensitive-data, and offensive-tooling
@@ -84,13 +85,14 @@ concerns, not pack layers.
 
 ## Content identity
 
-A pack can opt into a content identity.
-This lets a consumer prove which exact bytes an identity covers. `pack.yaml` points at a RAES associated-artifact manifest.
-RAES owns the identity model.
-This package resolves the pack's files and gives RAES the bytes to bind.
+A pack can opt into a content identity so a consumer can prove which exact bytes
+an identity covers. The pack points at a RAES associated-artifact manifest from
+`pack.yaml`. RAES owns the identity model, and this package resolves the pack's
+files and hands the bytes to RAES to bind.
 
-Set identity, scenario meaning, and trust are separate claims.
-Byte identity does not prove scenario semantics, authenticity, or safety. See [validating a pack](validating.md) for the API.
+Set identity, scenario meaning, and trust are separate claims. Proof of a pack's
+bytes does not prove the scenario's semantics, nor that the pack is authentic or
+safe to run. See [validating a pack](validating.md) for the API.
 
 ## Experiments
 
@@ -131,8 +133,9 @@ Treatment labels and prompt commitments can reveal the design to participants.
 Prompt content stays outside the pack; the family SDL carries only its
 commitments.
 
-This support requires `raes>=10.0.0` on CPython 3.14 and layout contract
-version 8.
+This support requires CPython 3.14 and layout contract version 8.
+Use the RAES dependency range in
+[`pyproject.toml`](https://github.com/OpenRAE/env-packs/blob/dev/pyproject.toml).
 
 ## Status
 
@@ -165,14 +168,15 @@ validated publication profile. Run `raes-pack-release check --all` in a catalog
 you control.
 
 This repository's selected first-party packs live under `packs/`.
-Check them explicitly with `raes-pack-validate --packs-root packs` and
+The explicit gates are `raes-pack-validate --packs-root packs` and
 `raes-pack-release check --packs-root packs`. The explicit root prevents the
 legacy external-catalog default (`environments/`) from hiding hosted packs.
 
 To *publish* a release — content identity, a CycloneDX SBOM, and provenance a
 consumer can verify before install — run `raes-pack-release build --publish` and
 follow [distribute and verify](distribution.md). Publishing requires the pack to
-opt into [content identity](#content-identity); the tool generates the SBOM from the pack's component boundary and binds it to that identity.
+opt into [content identity](#content-identity). The release tool generates the
+SBOM from the pack's component boundary and binds it to that identity.
 
 ## Component license declarations
 
@@ -250,7 +254,10 @@ the facts above; it adds no new pack fields and no scenario semantics.
 
 ## The boundary
 
-Format ownership does not confer ownership of a scenario or its runtime realization. The [ownership boundary](ownership-boundary.md) defines the limits for RAES, this repository, the downstream scenario owner, and the runtime.
+Owning the format is not owning a scenario authored in it, and not realizing that
+scenario at runtime. The [ownership boundary](ownership-boundary.md) sets out the
+four owners — RAES, this repository, the downstream scenario owner, and the
+runtime. It specifies what each may not decide for the others.
 
 ## The normative sources
 

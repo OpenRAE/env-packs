@@ -1,9 +1,9 @@
 # ADR 0004 — SBOM and supply-chain provenance
 
-- Status: Accepted; distribution SBOM scope amended by [ADR 0048](0048-declare-component-licenses-and-check-them-before-release.md)
+- Status: Accepted; distribution SBOM scope amended by [ADR 0050](0050-declare-component-licenses-and-check-them-before-release.md)
 - Date: 2026-07-05
 
-[ADR 0048](0048-declare-component-licenses-and-check-them-before-release.md) limits the distribution SBOM to the package and its runtime dependencies.
+[ADR 0050](0050-declare-component-licenses-and-check-them-before-release.md) limits the distribution SBOM to the package and its runtime dependencies.
 Build tools and SBOM tools stay outside that inventory.
 
 The original decision below is a historical record from 2026-07-05.
