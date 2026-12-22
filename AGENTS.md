@@ -60,8 +60,8 @@ python3 -m compileall src tests
   `pyproject.toml` (`[project].version`) and **release-please** owns both.
   It maintains a `chore(main): release X.Y.Z` PR; merging it publishes.
 - **Never hand-edit a pack version.** Every pack under `packs/` carries the
-  package version. The release workflow writes it and refreshes the pack
-  digests (ADR 0045).
+  placeholder version `0.0.0`. The release workflow writes the package version
+  and digests into the packs when it builds the package (ADR 0048).
 - Squash-merge feature PRs. See
   `docs/decisions/adrs/0008-adopt-release-please.md`.
 - A PR into `dev` merges through the `dev` merge queue, which squash-merges.
