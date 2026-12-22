@@ -1,0 +1,56 @@
+schema_version: environment-pack-kit/v1
+id: infrastructure.dhcp-ipam-service
+version: 1.3.0
+title: DHCP / IPAM service
+summary: Reusable dhcp / ipam service with a declared software source, service or
+  policy surfaces, benign seed inventory, and pack-local integration material.
+concern: network-shared
+released_at: '2026-12-22T00:00:00Z'
+module:
+  path: module.sdl.yaml
+assets:
+- source: assets/integration.md
+  target: assets/kits/dhcp-ipam-service/integration.md
+  visibility: operator
+  artifact_id: integration-material
+- source: assets/seed.yaml
+  target: assets/kits/dhcp-ipam-service/seed.yaml
+  visibility: operator
+  artifact_id: seed-profile
+resources:
+  cpu_cores: 2
+  memory_mib: 2048
+  storage_mib: 4096
+  notes: Planning estimates only; realization sizing remains backend-owned.
+prerequisites: []
+limitations:
+- Declares static infrastructure and seeded state only; no launch, readiness, traffic
+  attachment, or runtime evidence is claimed.
+- This release declares DHCPv4 only; DHCPv6 and control-agent listeners are not implied.
+- Component declarations cover the named examined products, not complete images or
+  their dependency closure. Image redistribution requires the SBOM of the selected
+  image.
+license:
+  expression: MIT
+  redistribution: open
+  attribution: OpenRAE contributors
+tests:
+- path: tests/composition.yaml
+  kind: validate
+- path: tests/composition.yaml
+  kind: parameter-variation
+- path: tests/composition.yaml
+  kind: multi-kit
+component_inventory:
+- ref: /nodes/dhcp/source
+  scope: unresolved
+  authority: raes-source
+  name: kea
+  version: 3.2.1
+  license: MPL-2.0 AND BSD-3-Clause AND GPL-3.0-or-later WITH Bison-exception-2.2
+  license_evidence: https://raw.githubusercontent.com/isc-projects/kea/Kea-3.2.1/COPYING
+  source_url: https://github.com/isc-projects/kea/archive/refs/tags/Kea-3.2.1.tar.gz
+  description: RAES carries the declared kea source; immutable artifact selection
+    remains unresolved until pack publication. The GPL term covers the generated Bison
+    parsers. 3.3.x is the development branch.
+associated_artifact_manifest: associated-artifacts.json

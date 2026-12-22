@@ -3859,3 +3859,86 @@ class TechVaultCiContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TechVaultLicenseTests(unittest.TestCase):
+    def test_falco_rules_use_original_identifiers_and_fields(self):
+        import xml.etree.ElementTree as ET
+        rules = {r.attrib['id']: r for r in ET.parse(_PACK / 'assets/content/falco_rules.xml').getroot()}
+        self.assertEqual(set(rules), {'305000', '305001', '305002', '305003'})
+        parent = rules['305000']
+        self.assertEqual(parent.attrib['level'], '0')
+        self.assertEqual(parent.findtext('decoded_as'), 'json')
+        self.assertEqual({f.attrib['name'] for f in parent.findall('field')}, {'rule', 'priority', 'source'})
+        for missing in ('rule', 'priority', 'source'):
+            event = {'rule': 'test', 'priority': 'Notice', 'source': 'syscall'}
+            del event[missing]
+            self.assertFalse(all(re.search(f.text, event.get(f.attrib['name'], '')) for f in parent.findall('field')))
+
+    def test_falco_priorities_match_new_severity_groups(self):
+        import xml.etree.ElementTree as ET
+        children = {r.attrib['id']: r for r in ET.parse(_PACK / 'assets/content/falco_rules.xml').getroot() if r.find('if_sid') is not None}
+        groups = {'305001': (3, ('Debug', 'Informational', 'Notice')),
+                  '305002': (7, ('Warning', 'Error')),
+                  '305003': (12, ('Critical', 'Alert', 'Emergency'))}
+        self.assertEqual(set(children), set(groups))
+        for rid, (level, priorities) in groups.items():
+            rule = children[rid]
+            self.assertEqual(rule.attrib['level'], str(level))
+            self.assertEqual(rule.findtext('if_sid'), '305000')
+            self.assertEqual(rule.find('field').attrib, {'name': 'priority', 'type': 'pcre2'})
+            for candidate in ('Debug', 'Informational', 'Notice', 'Warning', 'Error', 'Critical', 'Alert', 'Emergency', 'Info', 'notice', 'NotWarning', 'ErrorExtra', ''):
+                self.assertEqual(bool(re.search(rule.findtext('field'), candidate)), candidate in priorities, (rid, candidate))
+
+    def test_misp_archive_adds_only_upstream_license(self):
+        with tarfile.open(_PACK / 'assets/content/misp-sync-src.tar') as archive:
+            self.assertIn('LICENSE', archive.getnames())
+            self.assertEqual(hashlib.sha256(archive.extractfile('LICENSE').read()).hexdigest(), '8f30180984d0ca0dbd3cfd74cab6b1456cb627a8756364d4e563aa1feb301e32')
+            original = hashlib.sha256()
+            for m in archive:
+                if m.name != 'LICENSE':
+                    original.update(repr(sorted(m.get_info().items())).encode())
+                    original.update(archive.extractfile(m).read() if m.isfile() else b'')
+            self.assertEqual(original.hexdigest(), '6632c10da7232cbbb37a78426472cc77e109d8c8288b1fe43ad324acc3f72f6a')
+
+    def test_asyncssh_is_external_and_not_installed(self):
+        import tomllib
+        rows = yaml.safe_load((_PACK / 'publication-supply.yaml').read_text())['component_boundary']
+        row, = [r for r in rows if r.get('name') == 'asyncssh']
+        self.assertEqual(row['scope'], 'external')
+        self.assertEqual(row['license'], 'EPL-2.0 OR GPL-2.0-or-later')
+        project = tomllib.loads((_PACK / 'assets/content/misp-sync-pyproject.toml').read_text())
+        self.assertFalse(any('asyncssh' in d for d in project['project']['dependencies']))
+        with tarfile.open(_PACK / 'assets/content/misp-sync-src.tar') as archive:
+            for name in ('aptl/core/host_keys.py', 'aptl/api/routers/terminal.py'):
+                self.assertIn(b'import asyncssh', archive.extractfile(name).read())
+
+    def test_pack_notices_match_checked_sources(self):
+        ledger = yaml.safe_load((_PACK / 'docs/provenance-ledger.yaml').read_text())
+        source, = [r for r in ledger['sources'] if r['source_id'] == 'aptl-techvault']
+        self.assertEqual(source['attribution'], 'Copyright (c) 2025 APTL Contributors')
+        falco, = [r for r in ledger['artifacts'] if r['path'] == 'assets/content/falco_rules.xml']
+        self.assertEqual(falco['sources'], ['environment-pack-authorship'])
+        self.assertIn('original', falco['description'].lower())
+
+    def test_pack_declarations_reach_complete_licensed_sbom(self):
+        from tools.check_licenses import _check_pack
+        from raes_env_packs import component_boundary, sbom, validation
+        for name in ('techvault', 'techvault-participant-study'):
+            pack = _ROOT / 'packs' / name
+            with self.subTest(pack=name):
+                metadata = yaml.safe_load((pack / 'pack.yaml').read_text())
+                self.assertEqual(metadata.get('publication_supply'), 'publication-supply.yaml')
+                self.assertEqual(_check_pack(pack, _ROOT, name), [])
+                result, scenarios = validation._validate_pack_for_author_ci(pack)
+                self.assertTrue(result.ok, result.errors)
+                components, diagnostics = component_boundary.pack_component_boundary(pack, scenarios=scenarios)
+                self.assertEqual(diagnostics, [])
+                self.assertFalse([c.ref for c in components if c.scope == 'opaque'])
+                document = sbom.generate_sbom(pack_name=name, pack_version=metadata['version'], set_digest=json.loads((pack / 'associated-artifacts.json').read_text())['set_digest'], components=components)
+                self.assertEqual(len(document['components']), len(components))
+                self.assertTrue(all(c['licenses'][0].get('expression') for c in document['components']))
+                for c in document['components']:
+                    expr = c['licenses'][0]['expression']
+                    if 'GPL' in expr and ' OR ' not in expr:
+                        self.assertIn({'name': 'raes:license-permissive', 'value': 'false'}, c['properties'])

@@ -1,0 +1,129 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.postgresql-database-associated-artifacts",
+  "manifest_version": "1.3.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "postgresql-database",
+    "ref_version": null,
+    "ref_digest": "sha256:56be55a24ff05bb562db71d2749b330de1f6302feb3822a4893c29a6411a6691",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "749f90f24ebd6cdcb48fb42fa056811dc8e993d5d0c2d8f92325e972614ade23"
+      },
+      "size_bytes": 636,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "43a67d897338c70b24a436168050353000af12a3c96a9088da8554a6487d5041"
+      },
+      "size_bytes": 517,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d72b09f43718d0252c106def535251eb7dc2dc448eca64e5ef60bab172431a56"
+      },
+      "size_bytes": 692,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "542e2a051b2eb9b4a62427326107c3626ec54a1c1ed667d6762d5b43f9b1d352"
+      },
+      "size_bytes": 2386,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-postgresql-17.12-additional-notices": {
+      "artifact_id": "license-postgresql-17.12-additional-notices",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/postgresql-17.12-additional-notices.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5de0a247373ad5626f8572758c079c7d8a338dddb61ff97d6c3857bada957805"
+      },
+      "size_bytes": 4230,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8ba0981b90e5c885ddd322dc3ded44d835e69eb134443bde1c117399f0cbc306"
+      },
+      "size_bytes": 4828,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "753c8345cdefa6e071a0d2674fe500350b196dc99552bdf5af2df30e30742038"
+      },
+      "size_bytes": 252,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.postgresql-database@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:cf150e6feff83b973dca7a0060da330b2ed67fd2217d4ae9419e0f5443cbfa44"
+}

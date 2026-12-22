@@ -55,7 +55,6 @@ VIRTUAL_MACHINE_KITS = frozenset(
 )
 RUNTIME_COLLECTION_KITS = frozenset(
     {
-        "infrastructure.application-api-service",
         "infrastructure.postgresql-database",
         "infrastructure.reverse-proxy-api-gateway",
         "infrastructure.smtp-imap-mail-service",
@@ -68,7 +67,6 @@ EXACT_VIRTUAL_MACHINE = {
     "domain": {"kind": "exact", "value": "virtual-machine"},
 }
 CUSTOM_PARAMETERS = {
-    "infrastructure.application-api-service": {"api_base_path": "/custom/v3"},
     "infrastructure.postgresql-database": {"database_name": "customer_data"},
     "infrastructure.reverse-proxy-api-gateway": {"route_prefix": "/team/api"},
     "infrastructure.smtp-imap-mail-service": {"mail_domain": "example.test"},

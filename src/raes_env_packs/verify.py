@@ -166,7 +166,7 @@ def load_release_evidence(
         profile = validation._load_yaml_member(root_fd, "release.yaml", limits, errors)
         profile = profile if isinstance(profile, dict) and errors.result().ok else None
         evidence = profile.get("evidence") if profile is not None else None
-        return (profile, _load_json_pointer(root_fd, evidence, "sbom", limits),
+        return (profile, _load_json_pointer(root_fd, evidence, "sbom", sbom_module.SBOM_LIMITS),
                 _load_json_pointer(root_fd, evidence, "provenance", limits))
     finally:
         os.close(root_fd)

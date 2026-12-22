@@ -12,8 +12,8 @@ every checked-in kit release and representative multi-kit composition.
 
 ## What it proves
 
-- A minimal pack can list, search, and inspect the complete 46-kit
-  collection.
+- A minimal pack can list, search, and inspect the complete 45-kit
+  collection, with 176 releases.
 - Preview is side-effect free and exposes ordinary files, topology, assumptions,
   dependencies, and RAES lock changes without parameter values.
 - Five identity, endpoint, network, application, and data kits compose into one
@@ -56,6 +56,6 @@ implementation without reinstalling it.
 
 ## What it does not prove
 
-This is authoring and static composition evidence. It does not provision a host,
-start a service, qualify a backend, generate runtime evidence, or claim that a
-particular realization can satisfy a kit-derived RAES scenario.
+This is authoring and static composition evidence.
+It does not provision a host, start a service, qualify a backend, or generate runtime evidence.
+It makes no claim that a particular realization can satisfy a kit-derived RAES scenario.

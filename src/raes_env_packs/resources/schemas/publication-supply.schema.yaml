@@ -108,6 +108,15 @@ $defs:
       ref:
         type: string
         minLength: 1
+      name:
+        type: string
+        minLength: 1
+      license_evidence:
+        type: string
+        minLength: 1
+      source_url:
+        type: string
+        minLength: 1
       version:
         type: [string, "null"]
       digest:

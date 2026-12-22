@@ -241,3 +241,17 @@ class StudyPackTests(unittest.TestCase):
                     hashlib.sha256(target.read_bytes()).digest(),
                     hashlib.sha256(source.read_bytes()).digest(),
                 )
+
+
+class StudyLicenseTests(unittest.TestCase):
+    def test_misp_archives_are_identical(self):
+        import tarfile
+        for pack in (_BASE, _STUDY):
+            with tarfile.open(pack / 'assets/content/misp-sync-src.tar') as archive:
+                self.assertIn('LICENSE', archive.getnames())
+        self.assertEqual((_BASE / 'assets/content/misp-sync-src.tar').read_bytes(), (_STUDY / 'assets/content/misp-sync-src.tar').read_bytes())
+
+    def test_shared_license_declarations_and_texts_are_identical(self):
+        self.assertEqual((_BASE / 'publication-supply.yaml').read_bytes(), (_STUDY / 'publication-supply.yaml').read_bytes())
+        for path in (_BASE / 'licenses').iterdir():
+            self.assertEqual(path.read_bytes(), (_STUDY / 'licenses' / path.name).read_bytes())

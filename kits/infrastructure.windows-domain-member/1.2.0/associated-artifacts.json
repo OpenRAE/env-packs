@@ -1,0 +1,129 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.windows-domain-member-associated-artifacts",
+  "manifest_version": "1.2.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "windows-domain-member",
+    "ref_version": null,
+    "ref_digest": "sha256:de5019ef49ac3cae7efc3f917c7dfa62246599c17e2a8f4d0e455c64699fe295",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a2e7ba52d49a55e53a8b0daf96254639161a615030d956a7a8d55a14dcff6c92"
+      },
+      "size_bytes": 475,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "f010be9428ac67cc65c2cf6e4bfa591e8280cee78fcf3c70ddc88d69c5222d93"
+      },
+      "size_bytes": 508,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "4884d755efe28c9f32b676a4a669053336900e159e66c83a40061573a21dc0c9"
+      },
+      "size_bytes": 574,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b08981d011db53a46f3b54e3a385585ff87cc3e384b320b5395a5b8e10796c4e"
+      },
+      "size_bytes": 3184,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-LicenseRef-Microsoft-Windows-Server-2022": {
+      "artifact_id": "license-LicenseRef-Microsoft-Windows-Server-2022",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/LicenseRef-Microsoft-Windows-Server-2022.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8bb1d925bd69e0b96ece68275b435589d2297a16d5fe06778b38f4e9ff7c0ac1"
+      },
+      "size_bytes": 42659,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d7ebb2f04e5f721c6152eb1c12a1a48cbaea29efce59dcc725391a2bec5e4a8c"
+      },
+      "size_bytes": 2760,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "2b6f2743fbcfc701a68c4f97e74fba1eeb87367762a22a77fefa41963bddb9bd"
+      },
+      "size_bytes": 264,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.windows-domain-member@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:d7cdba67054bb7bf16f6c506957233e5012a6899b2fc3dfa4c1039476cd32d06"
+}

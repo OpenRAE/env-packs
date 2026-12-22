@@ -2,7 +2,7 @@
 
 ADR 0017 makes Release Please run in PR-only mode and moves tag creation into the
 canonical ``release-please.yml``, which signs an annotated tag with gitsign,
-verifies it against the exact workflow identity, and only then builds, attests,
+verifies it against the exact workflow identity after the read-only build, then attests,
 and publishes. These are static checks: end-to-end acceptance (a real
 ``gitsign verify-tag`` pass) needs an actual release run, but the workflow shape
 that produces it is guarded here so a dropped permission, an unpinned signer, a
@@ -368,7 +368,7 @@ class TagSigningContractTests(unittest.TestCase):
         self.assertIn('--remove-label "autorelease: pending"', self.text)
         mark = _index(self.publish, '--add-label "autorelease: tagged"')
         pypi = _index(self.publish, _PYPI_ACTION)
-        upload = _index(self.publish, "gh release upload")
+        upload = _index(self.publish, "gh release create")
         self.assertGreater(mark, pypi)
         self.assertGreater(mark, upload)
 
@@ -457,8 +457,10 @@ class TagSigningContractTests(unittest.TestCase):
         self.assertLess(steps.index(export), steps.index(upload))
 
     def test_release_materializes_the_target_hash_locked_tooling(self) -> None:
+        build_job = _job(self.data, "build")
+        self.assertIn("build", self.publish["needs"])
         materialize = _step_run(
-            self.publish,
+            build_job,
             'git cat-file -e "${TARGET_SHA}:requirements/build.txt"',
         )
         for lock in ("build", "runtime", "sbom"):
@@ -476,10 +478,10 @@ class TagSigningContractTests(unittest.TestCase):
         self.assertNotIn("GITHUB_SHA", materialize)
 
         materialize_index = _index(
-            self.publish,
+            build_job,
             'git cat-file -e "${TARGET_SHA}:requirements/build.txt"',
         )
-        build_index = _index(self.publish, "-m build")
+        build_index = _index(build_job, "-m build")
         self.assertLess(materialize_index, build_index)
 
     def test_never_deletes_or_force_updates_tags(self) -> None:
@@ -491,19 +493,21 @@ class TagSigningContractTests(unittest.TestCase):
     def test_sign_and_verify_precede_publication(self) -> None:
         sign = _index(self.publish, "git tag -s")
         verify = _index(self.publish, '"${GITSIGN_BIN}" verify-tag')
-        build = _index(self.publish, "-m build")
+        self.assertIn("build", self.publish["needs"])
+        self.assertGreaterEqual(_index(_job(self.data, "build"), "-m build"), 0)
+        self.assertEqual(_index(self.publish, "-m build"), -1)
         attest = _index(self.publish, _ATTEST_ACTION)
         release_create = _index(self.publish, "gh release create")
         pypi = _index(self.publish, _PYPI_ACTION)
 
-        for name, idx in (("sign", sign), ("verify", verify), ("build", build),
+        for name, idx in (("sign", sign), ("verify", verify),
                           ("attest", attest), ("release create", release_create),
                           ("pypi", pypi)):
             self.assertGreaterEqual(idx, 0, f"could not locate the {name} step")
 
         # Sign+verify may share a single fail-closed step (verify before the tag
         # is pushed); both must precede every publication destination.
-        for later, label in ((build, "build"), (attest, "attest"),
+        for later, label in ((attest, "attest"),
                              (release_create, "release create"), (pypi, "pypi")):
             self.assertLess(verify, later,
                             f"signature verification must precede {label}")

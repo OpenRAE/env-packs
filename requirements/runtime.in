@@ -7,3 +7,4 @@ raes>=0.15.0,!=0.25.0,<1
 mcp>=2,<3
 jsonschema>=4
 anyio>=4,<5
+packaging>=24.2

@@ -1,0 +1,59 @@
+schema_version: environment-pack-kit/v1
+id: infrastructure.git-forge
+version: 1.3.0
+title: Git forge
+summary: Reusable git forge with domain-specific configuration, declared service surfaces,
+  seeded objects, and pack-local integration material.
+concern: collaboration-developer
+released_at: '2026-12-22T00:00:00Z'
+module:
+  path: module.sdl.yaml
+assets:
+- source: assets/integration.md
+  target: assets/kits/git-forge/integration.md
+  visibility: operator
+  artifact_id: integration-material
+- source: assets/seed.yaml
+  target: assets/kits/git-forge/seed.yaml
+  visibility: operator
+  artifact_id: seed-profile
+resources:
+  cpu_cores: 2
+  memory_mib: 2048
+  storage_mib: 4096
+  notes: Planning estimates only; realization sizing remains backend-owned.
+prerequisites: []
+limitations:
+- Declares static infrastructure, seeded state, and integration surfaces only.
+- Does not claim launch, readiness, traffic attachment, credential delivery, or runtime
+  evidence.
+- No mandatory external authoring prerequisite; connect exported surfaces at the pack
+  composition root as needed.
+- Component declarations cover the named examined products, not complete images or
+  their dependency closure. Image redistribution requires the SBOM of the selected
+  image.
+license:
+  expression: MIT
+  redistribution: open
+  attribution: OpenRAE contributors
+tests:
+- path: tests/composition.yaml
+  kind: validate
+- path: tests/composition.yaml
+  kind: parameter-variation
+- path: tests/composition.yaml
+  kind: multi-kit
+component_inventory:
+- ref: /nodes/forge/source
+  scope: unresolved
+  authority: raes-source
+  name: gitea
+  version: 1.27.3
+  license: MIT AND Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/go-gitea/gitea/v1.27.3/LICENSE
+  source_url: https://github.com/go-gitea/gitea/archive/refs/tags/v1.27.3.tar.gz
+  description: RAES carries the declared gitea 1 source; immutable artifact selection
+    remains unresolved until pack publication. Selector 1 excludes the newer 28.x
+    releases. The product build also bundles third-party components that this entry
+    does not list.
+associated_artifact_manifest: associated-artifacts.json

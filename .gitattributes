@@ -1,0 +1,8 @@
+# Bundled license texts are exact upstream copies, and manifests bind their bytes.
+# Their whitespace is evidence, not an error in this repository.
+kits/*/*/licenses/** -text -whitespace
+packs/*/licenses/** -text -whitespace
+packs/*/assets/licenses/** -text -whitespace
+
+# The upstream text has a line of seven equals signs, which looks like a conflict marker.
+kits/infrastructure.smtp-imap-mail-service/*/licenses/postfix-*-TLS_LICENSE.txt conflict-marker-size=32

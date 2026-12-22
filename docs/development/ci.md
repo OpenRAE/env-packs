@@ -12,7 +12,7 @@ workflows concurrently:
 
 | Workflow | Checks | Blocks merge? |
 | --- | --- | --- |
-| `ci.yml` | `compile`, `tests`, `audit`, `content`, **`verify`**, `sonar` | only **`verify`** |
+| `ci.yml` | `compile`, `tests`, `audit`, `content`, `licenses`, `docs`, **`verify`**, `sonar` | only **`verify`** |
 | `codeql.yml` | `Analyze (python)` — SAST | branch-protection dependent |
 | `fuzz.yml` | `Fuzz validate_pack` — bounded fuzzing of the untrusted-pack boundary | branch-protection dependent |
 | `pr-title.yml` | `PR title guard` — Conventional Commit shape | branch-protection dependent |
@@ -39,6 +39,12 @@ arrives first:
   (`raes-pack-validate --repo .`, `raes-pack-release check --all`) plus explicit
   `raes-pack-validate --packs-root packs` and
   `raes-pack-release check --packs-root packs` for first-party packs hosted here.
+
+- **`licenses`** — checks current kit and pack declarations, builds the wheel and sdist, and checks their runtime dependency licenses.
+  It also tests the actual hash-locked runtime wheel set.
+  This job has `contents: read` and no signing identity.
+- **`docs`** — builds only `docs/public/` with warnings as errors and checks the publication boundary.
+  It also gates changed Markdown with Vale and STE.
 
 Because they no longer share a job, a broken test surfaces on the `tests` check
 without waiting for the `pip-audit` network lookup, and vice versa.
@@ -103,9 +109,64 @@ the source of truth.
 | `tests` | `python -m unittest discover -s tests` (add coverage: `coverage run -m unittest discover -s tests && coverage xml`) |
 | `audit` | `python -m pip install -r requirements/pip-audit.txt && pip-audit` |
 | `content` | `raes-pack-validate --repo .`, `raes-pack-release check --all`, then the equivalent explicit `--packs-root packs` gates |
+| `licenses` | See [license checks](#license-checks). |
+| `docs` | See the [documentation style guide](documentation-style-guide.md). |
 | `sonar` | runs in CI only (needs `SONAR_TOKEN`); the coverage input is the `coverage.xml` from `tests` |
 | `PR title guard` | `python tools/check_pr_title.py` (reads the PR title from the event) |
 | `GitGuardian secret scan` | `ggshield secret scan commit-range "<base>..<head>"` with `GITGUARDIAN_API_KEY` set, after `pip install --require-hashes --no-deps -r requirements/ggshield.txt` |
+
+## License checks
+
+[ADR 0050](../decisions/adrs/0050-declare-component-licenses-and-check-them-before-release.md) separates the first-party content policy from the Python dependency policy.
+Both checks are mandatory in `verify`.
+The `audit` job remains a separate vulnerability check.
+
+Run the content policy from the repository root:
+
+```sh
+python tools/check_licenses.py content
+```
+
+The check examines the newest release of each first-party kit and each current pack.
+It rejects missing, invalid, or `NOASSERTION` licenses and requires license evidence.
+Correct copyleft and proprietary declarations pass.
+The check compares pack rows with SDL `packages`, `software_components`, and spawn-template images.
+Products in other SDL fields still need review.
+
+For the distribution policy, use CPython 3.14 on Linux x86-64.
+Install the hash-locked runtime and build tools as `ci.yml` specifies.
+Set `license_dist` to an empty temporary output directory and `license_wheels` to an empty temporary wheel directory.
+
+```sh
+python -m build --no-isolation --outdir "$license_dist"
+python -m pip download --require-hashes --no-deps --only-binary :all: \
+  -r requirements/runtime.txt --dest "$license_wheels"
+python tools/check_licenses.py distribution \
+  --wheel "$license_dist"/*.whl --sdist "$license_dist"/*.tar.gz \
+  --wheels "$license_wheels"
+```
+
+The check requires permissive licenses for the repository code and every locked runtime wheel.
+It reads valid `License-Expression` metadata, then valid SPDX `License` metadata, then matching reviewed evidence.
+`requirements/license-evidence.yaml` binds each record to a name, version, and wheel SHA-256.
+A different wheel needs its own evidence; an unmatched record fails.
+
+Review includes native code, `.libs` directories, nested archives, and embedded SBOMs.
+For CycloneDX, the reader checks `metadata.component`, nested components, and top-level components.
+The evidence records supply missing licenses and document native components.
+They do not grant an exception to the permissive policy.
+The checked platform does not establish evidence for other platforms.
+
+`tools/distribution_sbom.py` creates the distribution SBOM from a clean environment without `pip`.
+It installs only the locked runtime wheels and built package, with no index.
+Separate tools run `pip check` and `cyclonedx-py environment` against that environment.
+The generator requires the exact runtime component set and excludes build and SBOM tools.
+
+The release workflow runs both license checks before tag creation.
+Its read-only `build` job builds or recovers the files and passes a SHA-256 list through a job output.
+The privileged `publish` job rejects missing, added, or changed files before tag mutation.
+It publishes the checked files without a rebuild.
+See the [release sequence and recovery design](component-license-design.md#release-sequence) for the complete sequence.
 
 ## Timing evidence
 

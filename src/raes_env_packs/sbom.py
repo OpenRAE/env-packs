@@ -27,10 +27,17 @@ import uuid
 from collections.abc import Sequence
 
 from . import component_boundary
+from . import licensing
 from . import validation
 
 SPEC_VERSION = "1.5"
 BOM_FORMAT = "CycloneDX"
+
+# An SBOM grows with the component count and carries license texts, so the small
+# limits for authored metadata do not fit it. The publisher and the verifier use
+# these same limits, so a published SBOM is always readable.
+SBOM_LIMITS = validation.PackValidationLimits(
+    max_metadata_bytes=8 * 1024 * 1024, max_yaml_nodes=200_000)
 
 _CANONICAL_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
@@ -42,6 +49,7 @@ _PROP_DIGEST_DOMAIN = "raes:digest-domain"
 _PROP_SCOPE = "raes:component-scope"
 _PROP_AUTHORITY = "raes:component-authority"
 _PROP_KIND = "raes:component-kind"
+_PROP_REF = "raes:component-ref"
 _PROP_PROVENANCE = "raes:component-provenance"
 _SET_DIGEST_DOMAIN = "raes-associated-artifact-set"
 
@@ -91,38 +99,79 @@ def _hex(digest: str | None) -> str | None:
     return None
 
 
-def _component_entry(component: component_boundary.Component) -> dict[str, object]:
-    """Render one declared component as a CycloneDX component object."""
+def _license_expression(component: component_boundary.Component) -> str:
+    """Return the canonical expression, or ``NOASSERTION`` when it is not valid."""
 
-    entry: dict[str, object] = {
-        "type": _KIND_TO_TYPE.get(component.kind, "library"),
-        "bom-ref": component.id,
-        "name": component.ref,
-        "scope": _SCOPE_TO_CDX.get(component.scope, "optional"),
+    try:
+        return licensing.canonical_expression(component.license or "NOASSERTION")
+    except ValueError:
+        return "NOASSERTION"
+
+
+def _component_properties(
+    component: component_boundary.Component, expression: str
+) -> list[dict[str, str]]:
+    """Render the env-packs properties of one component in a stable order."""
+
+    values = {
+        _PROP_SCOPE: component.scope,
+        _PROP_AUTHORITY: component.authority,
+        _PROP_KIND: component.kind,
+        _PROP_REF: component.ref,
     }
-    if component.version:
-        entry["version"] = component.version
-    hex_digest = _hex(component.digest)
-    if hex_digest is not None:
-        entry["hashes"] = [{"alg": "SHA-256", "content": hex_digest}]
-    if component.license:
-        entry["licenses"] = [{"license": {"name": component.license}}]
-    properties = [
-        {"name": _PROP_SCOPE, "value": component.scope},
-        {"name": _PROP_AUTHORITY, "value": component.authority},
-        {"name": _PROP_KIND, "value": component.kind},
-    ]
     if component.provenance:
-        properties.append({"name": _PROP_PROVENANCE, "value": component.provenance})
-    entry["properties"] = properties
+        values[_PROP_PROVENANCE] = component.provenance
+    if expression != "NOASSERTION":
+        values["raes:license-permissive"] = str(licensing.is_permissive(expression)).lower()
+    elif component.license and component.license != "NOASSERTION":
+        values["raes:component-license-declared"] = component.license
+    return [{"name": name, "value": value} for name, value in sorted(values.items())]
+
+
+def _external_references(component: component_boundary.Component) -> list[dict[str, str]]:
+    """Render the license evidence, source, and upstream SBOM locations."""
+
+    references = []
+    if component.license_evidence and licensing.is_https_url(component.license_evidence):
+        references.append({"type": "license", "url": component.license_evidence})
+    if component.source_url:
+        references.append({"type": "distribution", "url": component.source_url, "comment": "source"})
     if component.upstream_sbom:
         # Reference the independently scoped upstream SBOM; never flatten it into
         # this generated document (ADR 0037). It stays an associated artifact
         # with its own subject, scope, digest, and provenance.
-        entry["externalReferences"] = [
-            {"type": "bom", "url": f"raes-associated-artifact:{component.upstream_sbom}"}
-        ]
-    entry["properties"].sort(key=lambda item: (item["name"], item["value"]))
+        references.append(
+            {"type": "bom", "url": f"raes-associated-artifact:{component.upstream_sbom}"})
+    return references
+
+
+def _component_entry(component: component_boundary.Component) -> dict[str, object]:
+    """Render one declared component as a CycloneDX component object."""
+
+    expression = _license_expression(component)
+    entry: dict[str, object] = {
+        "type": _KIND_TO_TYPE.get(component.kind, "library"),
+        "bom-ref": component.id,
+        "name": component.name or component.ref,
+        "scope": _SCOPE_TO_CDX.get(component.scope, "optional"),
+        "licenses": ([{"expression": expression}] if expression != "NOASSERTION"
+                     else [{"license": {"name": "NOASSERTION"}}]),
+        "properties": _component_properties(component, expression),
+    }
+    if component.version:
+        entry["version"] = component.version
+    if component.ref.startswith("pkg:"):
+        entry["purl"] = component.ref
+    hex_digest = _hex(component.digest)
+    if hex_digest is not None:
+        entry["hashes"] = [{"alg": "SHA-256", "content": hex_digest}]
+    if component.license_text:
+        entry["evidence"] = {"licenses": [{"license": {
+            "name": expression, "text": {"content": component.license_text,
+                                          "contentType": "text/plain"}}}]}
+    references = _external_references(component)
+    if references:
+        entry["externalReferences"] = references
     return entry
 
 
@@ -156,7 +205,8 @@ def generate_sbom(
             {"name": _PROP_DIGEST_DOMAIN, "value": _SET_DIGEST_DOMAIN},
         ],
     }
-    metadata: dict[str, object] = {"component": metadata_component}
+    metadata: dict[str, object] = {"component": metadata_component, "properties": [
+        {"name": "raes:license-list", "value": licensing.LIST_ID}]}
     if timestamp is not None:
         metadata["timestamp"] = timestamp
     return {
@@ -252,6 +302,16 @@ def _append_coverage_diagnostics(
     )
 
 
+def _within_limits(document: dict[str, object]) -> bool:
+    """Return whether the verifier can read this document."""
+
+    try:
+        validation._check_json_shape(document, SBOM_LIMITS)
+    except ValueError:
+        return False
+    return len(sbom_bytes(document)) <= SBOM_LIMITS.max_metadata_bytes
+
+
 def validate_sbom_document(
     document: object,
     *,
@@ -273,6 +333,8 @@ def validate_sbom_document(
     if not isinstance(document, dict):
         return [validation.Diagnostic("sbom.not-an-object", path="$")]
     diagnostics: list[validation.Diagnostic] = []
+    if not _within_limits(document):
+        diagnostics.append(validation.Diagnostic("sbom.limit-exceeded", path="$"))
     _append_format_diagnostics(document, diagnostics)
     component = _metadata_component(document)
     _append_subject_diagnostics(component, expected_name, expected_version, diagnostics)
@@ -283,6 +345,7 @@ def validate_sbom_document(
 
 __all__ = [
     "BOM_FORMAT",
+    "SBOM_LIMITS",
     "SPEC_VERSION",
     "generate_sbom",
     "sbom_bytes",

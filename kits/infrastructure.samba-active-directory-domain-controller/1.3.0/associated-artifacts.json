@@ -1,0 +1,129 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.samba-active-directory-domain-controller-associated-artifacts",
+  "manifest_version": "1.3.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "samba-active-directory-domain-controller",
+    "ref_version": null,
+    "ref_digest": "sha256:ef0e9b450e0f5c195d49b708723dabe523ad588013712de980ee4c476c9cf84d",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a9f1b67e7440ad0f73843eb9f4087d05969bb266cef5d8d3e7969077c9073a44"
+      },
+      "size_bytes": 535,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "72b141159f33701b634be18d04bf2258d23824a0ff3810efe94c51123a06ccd9"
+      },
+      "size_bytes": 671,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "11dfbb99e4d58a3fcba03abef82be4ef02f05995d96274c2d720bd17d4002313"
+      },
+      "size_bytes": 713,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e8d0d31c08d8c85fbfefe69895c03b7af4354dcb2b59b00c5ec1dc3cf12f03f4"
+      },
+      "size_bytes": 2781,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-LicenseRef-Samba-Microsoft-AD-Schema": {
+      "artifact_id": "license-LicenseRef-Samba-Microsoft-AD-Schema",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/LicenseRef-Samba-Microsoft-AD-Schema.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "31b699d43475aed560969c6e69d869f7a926f81a7eca652b4bf771a058d63316"
+      },
+      "size_bytes": 69367,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a9ce5e3feefe37c8f3c6035aee4009490240fbcc86beb7dad0d27b83c352a6c8"
+      },
+      "size_bytes": 4085,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "eb59ecb1786ec953661c73d688cf8c3783655484b336f4e0d9c93ab6a6550302"
+      },
+      "size_bytes": 313,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.samba-active-directory-domain-controller@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:2ad6ffdfcced993cc338906d6cd2e2087d1202e139e6367b4f0b49af8313691a"
+}

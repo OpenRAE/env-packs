@@ -1,0 +1,65 @@
+schema_version: environment-pack-kit/v1
+id: infrastructure.rdp-accessible-windows-host
+version: 1.2.0
+title: RDP-accessible Windows host
+summary: Reusable rdp-accessible windows host with domain-specific configuration,
+  declared service surfaces, seeded objects, and pack-local integration material.
+concern: access-workstation
+released_at: '2026-12-22T00:00:00Z'
+module:
+  path: module.sdl.yaml
+assets:
+- source: assets/integration.md
+  target: assets/kits/rdp-accessible-windows-host/integration.md
+  visibility: operator
+  artifact_id: integration-material
+- source: assets/seed.yaml
+  target: assets/kits/rdp-accessible-windows-host/seed.yaml
+  visibility: operator
+  artifact_id: seed-profile
+resources:
+  cpu_cores: 2
+  memory_mib: 2048
+  storage_mib: 4096
+  notes: Planning estimates only; realization sizing remains backend-owned.
+prerequisites: []
+limitations:
+- Declares static infrastructure, seeded state, and integration surfaces only.
+- Does not claim launch, readiness, traffic attachment, credential delivery, or runtime
+  evidence.
+- No mandatory external authoring prerequisite; connect exported surfaces at the pack
+  composition root as needed.
+- Component declarations cover the named examined products, not complete images or
+  their dependency closure. Image redistribution requires the SBOM of the selected
+  image.
+license:
+  expression: MIT
+  redistribution: open
+  attribution: OpenRAE contributors
+tests:
+- path: tests/composition.yaml
+  kind: validate
+- path: tests/composition.yaml
+  kind: parameter-variation
+- path: tests/composition.yaml
+  kind: multi-kit
+component_inventory:
+- ref: /nodes/endpoint/source
+  scope: unresolved
+  authority: raes-source
+  name: windows-server
+  version: '2022'
+  license: LicenseRef-Microsoft-Windows-Server-2022
+  license_evidence: licenses/LicenseRef-Microsoft-Windows-Server-2022.txt
+  description: 'RAES carries the declared windows-server 2022 source; immutable artifact
+    selection remains unresolved until pack publication. Proprietary. Text: Microsoft
+    retail terms for Standard and Datacenter, "Last updated May 2021", from https://www.microsoft.com/content/dam/microsoft/usetm/documents/windows-server/2022-datacenter-and-standard/retail-packaged/UseTerms_Retail_WindowsServer2022_DatacenterAndStandard_English.pdf
+    . The terms say that printed terms or a volume license agreement take their place,
+    so other channels (evaluation, OEM, cloud) can differ. PDF SHA-256 77fcecf62db165a82c0acda6330d31440110e2377cb14a334d894991ad649765.
+    Text source: the PDF is a scan with no text layer and Microsoft no longer serves
+    the HTML page, so the wording was extracted from the 2022-11-24 Internet Archive
+    capture of the same Microsoft page, then checked against the PDF: all 18 page
+    images were read, and a per-line OCR of the PDF was compared by machine. The remaining
+    letter and digit differences were OCR misreadings of narrow glyphs. Line breaks
+    and bullet marks are not reproduced exactly.'
+associated_artifact_manifest: associated-artifacts.json
