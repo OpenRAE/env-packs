@@ -16,7 +16,7 @@ workflows concurrently:
 | `codeql.yml` | `Analyze (python)` — SAST | branch-protection dependent |
 | `fuzz.yml` | `Fuzz validate_pack` — bounded fuzzing of the untrusted-pack boundary | branch-protection dependent |
 | `pr-title.yml` | `PR title guard` — Conventional Commit shape | branch-protection dependent |
-| `gitguardian.yml` | `GitGuardian secret scan` — ggshield scan of each commit in the range | yes, on `dev` |
+| `gitguardian.yml` | `GitGuardian secret scan` — ggshield scan of each commit in the range | branch-protection dependent |
 
 `scorecard.yml` publishes supply-chain posture from `main` and on a schedule; it
 does not run on pull requests.
@@ -56,45 +56,21 @@ Adding a new mandatory check means adding its job to `verify`'s `needs` and to t
 result check inside it. `tests/test_ci_topology.py` fails if the aggregate does
 not include a mandatory job.
 
-## The `dev` merge queue
+## Merges into `dev`
 
-A PR into `dev` merges through a GitHub merge queue
-([ADR 0047](../decisions/adrs/0047-merge-dev-pull-requests-through-a-merge-queue.md)).
-`main` has no merge queue.
+A person merges each PR. This repository has no merge queue
+([ADR 0049](../decisions/adrs/0049-remove-the-dev-merge-queue.md)).
 
-- The `/implement` and `/quickfix` readiness step adds the PR to the queue. The
-  maintainer adds each other PR.
-- The queue makes a merge group from `dev`, the PRs in front of the PR, and the
-  PR. A merge group can contain more than one PR.
-- `ci.yml` and `gitguardian.yml` run on the `merge_group` event, so `verify`
-  and `GitGuardian secret scan` report on each merge group. The queue
-  squash-merges the group only when both pass.
-- The GitGuardian App check does not report on a merge group, because a merge
-  group commit has no pull request. The ggshield job produces the required
-  context instead. It fails when `GITGUARDIAN_API_KEY` is not available.
-- A failed check on a merge group removes the PR from the queue. The PR does not
-  merge.
-- The prose check diffs a merge group against the merge group base. That diff
-  also contains the PRs in front of the PR.
-- `sonar` runs on a merge group. It analyzes the queued pull request against
-  `dev`. It fails when the merge group ref does not name a pull request that
-  targets `dev`.
-- `dev` does not use strict status checks, because the queue tests each PR
-  against the latest `dev`. `main` keeps strict status checks.
-
-A new required context on `dev` needs a producer with a `merge_group` trigger.
-Without it, the context never reports on a merge group, and the queue stops.
-`tests/test_ci_topology.py` and `tests/test_gitguardian_workflow.py` fail if
-`ci.yml` or `gitguardian.yml` loses its `merge_group` trigger.
+`dev` and `main` use strict status checks. A PR merges only when its branch
+contains the latest base branch and `verify` passes on that commit.
 
 ## Optional analysis: `sonar`
 
 `sonar` is a secret-backed quality gate. It depends **only** on the `tests`
 coverage producer, downloads that same-run `coverage.xml`, and runs the
-SonarCloud scan — it does **not** re-run the suite. It runs on a push, on a
-pull request from this repository, and on a merge group. On a merge group it
-analyzes the queued pull request against `dev`. It does not run for fork and
-Dependabot pull requests, which cannot see `SONAR_TOKEN`.
+SonarCloud scan — it does **not** re-run the suite. It runs on a push and on a
+pull request from this repository. It does not run for fork and Dependabot pull
+requests, which cannot see `SONAR_TOKEN`.
 
 So it is **not**
 part of the universally-required `verify` aggregate. The post-merge push to

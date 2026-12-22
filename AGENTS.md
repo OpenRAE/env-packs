@@ -60,14 +60,13 @@ python3 -m compileall src tests
   `pyproject.toml` (`[project].version`) and **release-please** owns both.
   It maintains a `chore(main): release X.Y.Z` PR; merging it publishes.
 - **Never hand-edit a pack version.** Every pack under `packs/` carries the
-  package version. The release workflow writes it and refreshes the pack
-  digests (ADR 0045).
+  placeholder version `0.0.0`. The release workflow writes the package version
+  and digests into the packs when it builds the package (ADR 0048).
 - Squash-merge feature PRs. See
   `docs/decisions/adrs/0008-adopt-release-please.md`.
-- A PR into `dev` merges through the `dev` merge queue, which squash-merges.
-  The `/implement` and `/quickfix` readiness step adds the PR to the queue.
-  No workflow merges a PR or adds one to the queue. See
-  [ADR 0047](docs/decisions/adrs/0047-merge-dev-pull-requests-through-a-merge-queue.md).
+- This repository has no merge queue. A person merges each PR. `dev` and `main`
+  accept a PR only when its branch is up to date. See
+  [ADR 0049](docs/decisions/adrs/0049-remove-the-dev-merge-queue.md).
 - Open the `dev` → `main` promotion PR with `make devmain`. Merge it with a
   **merge commit** — never squash or rebase it. Otherwise, release-please loses
   the individual Conventional Commit subjects that determine the version and changelog. See
