@@ -1,7 +1,7 @@
 {
   "schema_version": "associated-artifact-manifest/v1",
   "manifest_id": "techvault-participant-study-associated-artifacts",
-  "manifest_version": "7.3.1",
+  "manifest_version": "0.0.0",
   "canonicalization_profile": "associated-artifact-set/v1",
   "scope": "scenario",
   "parent_ref": {
@@ -547,7 +547,7 @@
       "uri": "raes-environment-pack:/pack.compatibility.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "6991d789900d17f1251a626b453e3756a4d01171a06f4dc7445246fef15ea20c"
+        "value": "37b119381dcc9012b9b17034141b2e55fed603aee433114879b561c288998a3c"
       },
       "size_bytes": 1607,
       "created_at": "2026-08-02T00:00:00Z",
@@ -563,7 +563,7 @@
       "uri": "raes-environment-pack:/pack.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "960d9791c3225aeff37b4b0d5fc5a9deb57f0571b96310fbf1222d8ec836bd8b"
+        "value": "6220b3322fb3702486ad0e79d732877e92a21942c5e563c33f5837aa50a280bd"
       },
       "size_bytes": 552,
       "created_at": "2026-08-02T00:00:00Z",
@@ -595,7 +595,7 @@
       "uri": "raes-environment-pack:/sdl/techvault-participant-study.bindings.json",
       "checksum": {
         "algorithm": "sha256",
-        "value": "8670e89bf9a94963f82a41f4e9a39e7a84b8c393e23dba80e5a422c5785e457b"
+        "value": "c23616376ed92911092d286029d23118afcdf69b3a5abd0fd1b6417ea0836073"
       },
       "size_bytes": 44611,
       "created_at": "2026-09-13T00:00:00Z",
@@ -627,7 +627,7 @@
       "uri": "raes-environment-pack:/sdl/techvault-participant-study.sdl.yaml",
       "checksum": {
         "algorithm": "sha256",
-        "value": "59fec033c5690a3a0bb0cd36fa6d03b1935a41d1b1afa46e6561725dda61af96"
+        "value": "52a61c19d296fe35a6169ebfa2e03d7dbf2eae711803c88e0b80f6270ce945e1"
       },
       "size_bytes": 164343,
       "created_at": "2026-08-02T00:00:00Z",
@@ -701,5 +701,5 @@
       "description": "Exact defensive stdio MCP source packages for the SOC workstation."
     }
   },
-  "set_digest": "sha256:6cc21c5eba44df82dfac5f7fb18fe3bc7d0f1590d2c7dca3b88e0a5bd4291cb4"
+  "set_digest": "sha256:2911c3c945be36737999531c7dce4a96e6efca99efeada0ab1328ffee55974f8"
 }
