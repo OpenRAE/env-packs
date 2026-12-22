@@ -1,0 +1,113 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.notebook-environment-associated-artifacts",
+  "manifest_version": "1.3.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "notebook-environment",
+    "ref_version": null,
+    "ref_digest": "sha256:87abf8e413cb0f877639b4e99341162a5c495f3cc59b9f34d4b2882ab46549c9",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8936640d274a9556083919ff5b68f8f87c67f7d90ba172bbfc4ed8a360462b2f"
+      },
+      "size_bytes": 473,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.notebook-environment@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "88abe2f0191ef10be668afdd57d37323f79e47d3392be4bc5016cfee720ad6e3"
+      },
+      "size_bytes": 512,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.notebook-environment@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "cfc991303b770216dc4f1cb5fe606a1fb29b5ffd60233df8e7e575958e587774"
+      },
+      "size_bytes": 632,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.notebook-environment@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "3b7abe534fe83d6c7a6b9e63535a5a54e2776cb27326af68c1568a0158759a6e"
+      },
+      "size_bytes": 2190,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.notebook-environment@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5f7183c4d2314efc3b61b7e1d9cfe01cf3060f1a8599b2bf455e6972b19dbbb6"
+      },
+      "size_bytes": 3501,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.notebook-environment@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "37f19265465a7908701de8ede72932c58f49298d8cf27b4d3a17ff6ab55913a3"
+      },
+      "size_bytes": 252,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.notebook-environment@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:710f3014aeae6189d3e02de28c80dc640cd0b9be707f72f7ca34837891057d92"
+}

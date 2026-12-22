@@ -30,11 +30,15 @@ record, or SBOM format; it only decides what :mod:`sbom` renders.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import json
 import os
 import re
-from collections.abc import Callable, Mapping, Sequence
+import tarfile
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import cast
+from urllib.parse import quote
 
 import yaml
 from raes import SDLError
@@ -43,6 +47,7 @@ from raes.module_registry import load_lockfile
 from . import _pack_fs
 from . import digest as digest_module
 from . import kits as kits_module
+from . import licensing
 from . import publication as publication_module
 from . import validation
 
@@ -88,6 +93,10 @@ class Component(object):
     provenance: str | None
     upstream_sbom: str | None
     description: str
+    name: str | None = None
+    license_evidence: str | None = None
+    source_url: str | None = None
+    license_text: str | None = None
 
 
 def publication_supply_schema_path() -> Path:
@@ -218,6 +227,9 @@ def _component_from_row(row: Mapping[str, object]) -> Component:
         provenance=optional("provenance"),
         upstream_sbom=optional("upstream_sbom"),
         description=text("description"),
+        name=optional("name"),
+        license_evidence=optional("license_evidence"),
+        source_url=optional("source_url"),
     )
 
 
@@ -242,10 +254,6 @@ def _component_semantics(
                 validation.Diagnostic(
                     "component-boundary.external-authority-on-controlled", path=path
                 )
-            )
-        if _canonical_digest(component.digest) is None:
-            out.append(
-                validation.Diagnostic("component-boundary.missing-digest", path=path)
             )
     return out
 
@@ -307,14 +315,22 @@ def _module_components(lockfile: object, used: set[str]) -> list[Component]:
 def _kit_inventory_components(
     kit_inventories: Sequence[Mapping[str, object]], used: set[str]
 ) -> list[Component]:
-    """Derive the shipped/pinned components recovered kit inventories declare."""
+    """Keep every kit scope, qualifying references by immutable kit identity."""
 
     out: list[Component] = []
+    seen: set[str] = set()
     for entry in kit_inventories:
         scope = entry.get("scope")
         ref = entry.get("ref")
-        if scope not in _CONTROLLED_SCOPES or not isinstance(ref, str) or not ref:
+        if not isinstance(scope, str) or not isinstance(ref, str) or not ref:
             continue
+        if entry.get("__kit_id"):
+            ref = f"{entry['__kit_id']}@{entry.get('__kit_version', '')}#{quote(ref, safe='/~')}"
+            if entry.get("name"):
+                ref += f":{quote(str(entry['name']), safe='')}"
+        if ref in seen:
+            continue
+        seen.add(ref)
         out.append(
             Component(
                 id=_slug("kit", ref, used),
@@ -322,12 +338,16 @@ def _kit_inventory_components(
                 kind="other",
                 authority="kit",
                 ref=ref,
-                version=None,
+                version=_str_or_none(entry.get("version")),
                 digest=None,
-                license=None,
+                license=_str_or_none(entry.get("license")),
                 provenance=f"kit:{entry.get('__kit_id', '')}",
                 upstream_sbom=None,
                 description=str(entry.get("description") or f"kit component {ref}"),
+                name=_str_or_none(entry.get("name")),
+                license_evidence=_str_or_none(entry.get("license_evidence")),
+                source_url=_str_or_none(entry.get("source_url")),
+                license_text=_str_or_none(entry.get("__license_text")),
             )
         )
     return out
@@ -369,6 +389,139 @@ def _str_or_none(value: object) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+_ARCHIVE_SUFFIXES = (".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tar.xz", ".zip", ".gz", ".bz2", ".xz", ".7z")
+
+
+def _npm_lock_component(path: str, entry: Mapping[str, object], provenance: str) -> Component:
+    """Project one installed-package entry of an npm lock into a component."""
+
+    name = _str_or_none(entry.get("name")) or path.rsplit("node_modules/", 1)[-1]
+    version = _str_or_none(entry.get("version"))
+    if not name or not version:
+        raise ValueError("npm lock identity unavailable")
+    ref = f"pkg:npm/{quote(name, safe='/')}@{quote(version, safe='')}"
+    resolved = _str_or_none(entry.get("resolved"))
+    source = resolved if resolved and licensing.is_https_url(resolved) else None
+    return Component(
+        id="npm-" + hashlib.sha256(ref.encode()).hexdigest(), scope="pinned", kind="language-package",
+        authority="associated-artifact", ref=ref, name=name, version=version,
+        digest=None, license=_str_or_none(entry.get("license")),
+        license_evidence=source, source_url=source, provenance=provenance,
+        upstream_sbom=None, description="Dependency pinned by a bundled npm lock")
+
+
+def _npm_lock_components(raw: bytes, provenance: str) -> list[Component]:
+    """Read modern npm locks without installing or executing their contents."""
+    document = json.loads(raw)
+    packages = document.get("packages") if isinstance(document, dict) else None
+    if not isinstance(packages, dict):
+        raise ValueError("npm lock packages unavailable")
+    components = []
+    for path, entry in packages.items():
+        if "node_modules/" not in path:
+            continue
+        if not isinstance(entry, dict):
+            raise ValueError("npm lock entry invalid")
+        if not entry.get("link"):
+            components.append(_npm_lock_component(path, entry, provenance))
+    return components
+
+
+def _first_licensed(components: Iterable[Component]) -> list[Component]:
+    """Keep one component for each ref; the first available license wins."""
+
+    by_ref: dict[str, Component] = {}
+    for component in components:
+        prior = by_ref.get(component.ref)
+        if prior is None or (not prior.license and component.license):
+            by_ref[component.ref] = component
+    return list(by_ref.values())
+
+
+def _tar_npm_components(
+    tar: tarfile.TarFile, relative: str, limits: _pack_fs.ArchiveLimits,
+) -> Iterator[Component]:
+    """Yield the components of every npm lock in one open archive."""
+
+    for member in _pack_fs.archive_members(tar, limits=limits):
+        if member.name.lower().endswith(_ARCHIVE_SUFFIXES):
+            raise ValueError("nested archive")
+        if member.name.rsplit("/", 1)[-1] != "package-lock.json":
+            continue
+        with tar.extractfile(member) as handle:
+            raw = handle.read(limits.max_member_bytes + 1)
+        if len(raw) != member.size:
+            raise ValueError("archive member unreadable")
+        yield from _npm_lock_components(raw, f"{relative}#{member.name}")
+
+
+def _npm_archive_components(
+    root_fd: int, relative: str, *, limits: _pack_fs.ArchiveLimits | None = None,
+) -> list[Component]:
+    """Inspect bounded tar members in memory; hide no partly read archive."""
+    active = limits or _pack_fs.ArchiveLimits()
+    try:
+        fd = _pack_fs.open_member(root_fd, relative)
+        with os.fdopen(fd, "rb") as source:
+            if os.fstat(source.fileno()).st_size > active.max_total_bytes:
+                raise ValueError("archive input exceeds limit")
+            with tarfile.open(fileobj=source, mode="r:*") as tar:
+                return _first_licensed(_tar_npm_components(tar, relative, active))
+    except (OSError, ValueError, tarfile.TarError, EOFError, RecursionError):
+        return [Component(id=_slug("opaque", relative, set()), scope="opaque", kind="source",
+                          authority="associated-artifact", ref=relative, version=None, digest=None,
+                          license=None, provenance=relative, upstream_sbom=None,
+                          description="Archive contents could not be inventoried safely")]
+
+
+def _bundled_npm_components(pack_root: str | os.PathLike[str]) -> list[Component]:
+    """Inspect archives from the existing byte-bound associated-artifact set."""
+    try:
+        manifest = digest_module.validate_pack_content_manifest(pack_root)
+    except (OSError, ValueError):
+        return []
+    _, root_fd = _pack_fs.open_root(pack_root)
+    components = []
+    try:
+        for artifact in manifest.artifacts.values():
+            relative = digest_module._pack_uri_to_rel(artifact.uri, "associated-artifacts.json")
+            if relative.lower().endswith(_ARCHIVE_SUFFIXES):
+                components.extend(_npm_archive_components(root_fd, relative))
+    finally:
+        os.close(root_fd)
+    # Across archives, the first available license wins as it does across locks.
+    return _first_licensed(components)
+
+
+def _repeats_authored_ref(component: Component, names: set[str | None]) -> bool:
+    """Return whether an earlier authored row already declared this product."""
+
+    return bool(names) and (not component.name or None in names or component.name in names)
+
+
+def _conflict_code(incumbent: Component | None, component: Component) -> str | None:
+    """Return the code for a digest or license that contradicts the incumbent."""
+
+    if incumbent is None:
+        return None
+    digests = {_canonical_digest(row.digest) for row in (incumbent, component)
+               if row.digest is not None}
+    licenses = {_declared_license(row) for row in (incumbent, component)} - {None}
+    code = None
+    if len(digests) > 1:
+        code = "component-boundary.digest-mismatch"
+    elif len(licenses) > 1:
+        code = "component-boundary.license-mismatch"
+    return code
+
+
+def _lacks_digest(incumbent: Component | None, component: Component) -> bool:
+    """Return whether a pack-controlled row names bytes that nothing binds."""
+
+    return (incumbent is None and component.digest is None
+            and component.scope in _CONTROLLED_SCOPES)
+
+
 def merge_components(
     incumbents: Sequence[Component], declared: Sequence[Component]
 ) -> tuple[list[Component], list[validation.Diagnostic]]:
@@ -381,42 +534,80 @@ def merge_components(
     """
 
     diagnostics: list[validation.Diagnostic] = []
-    by_ref: dict[str, Component] = {}
-    order: list[str] = []
-    for component in incumbents:
-        # Two nodes may pin the same image; a ref appears in the inventory once.
-        if component.ref not in by_ref:
-            order.append(component.ref)
-        by_ref[component.ref] = component
+    by_ref = {component.ref: component for component in incumbents}
+    components = list(by_ref.values())
+    positions = {component.ref: index for index, component in enumerate(components)}
+    used_ids = {component.id for component in components}
+    authored_names: dict[str, set[str | None]] = {}
     for component in declared:
+        names = authored_names.setdefault(component.ref, set())
         incumbent = by_ref.get(component.ref)
-        if incumbent is None:
-            by_ref[component.ref] = component
-            order.append(component.ref)
+        first = not names
+        if _repeats_authored_ref(component, names):
+            code = "component-boundary.duplicate-ref"
+        else:
+            names.add(_str_or_none(component.name))
+            code = _conflict_code(incumbent, component)
+        if code is None and incumbent is not None and first:
+            components[positions[component.ref]] = _enrich(incumbent, component)
             continue
-        if (
-            component.digest is not None
-            and incumbent.digest is not None
-            and _canonical_digest(component.digest) != _canonical_digest(incumbent.digest)
-        ):
-            diagnostics.append(
-                validation.Diagnostic("component-boundary.digest-mismatch", path=component.id)
-            )
+        if code is None and component.id in used_ids:
+            code = "component-boundary.duplicate-id"
+        if code is not None:
+            diagnostics.append(validation.Diagnostic(code, path=component.id))
             continue
-        by_ref[component.ref] = _enrich(incumbent, component)
-    return [by_ref[ref] for ref in order], diagnostics
+        if _lacks_digest(incumbent, component):
+            diagnostics.append(validation.Diagnostic(
+                "component-boundary.missing-digest", path=component.id))
+        components.append(component)
+        used_ids.add(component.id)
+    return components, diagnostics
+
+
+def _declared_license(component: Component) -> str | None:
+    """Return a valid known expression, or None for an unknown license."""
+
+    try:
+        expression = licensing.canonical_expression(component.license or "NOASSERTION")
+    except ValueError:
+        return None
+    return expression if expression != "NOASSERTION" else None
+
+
+def _license_source(incumbent: Component, declared: Component) -> Component:
+    """Return the row that supplies the license, its evidence, and its text."""
+
+    incumbent_license = _declared_license(incumbent)
+    authored_license = _declared_license(declared)
+    if authored_license:
+        completes_evidence = (incumbent_license == authored_license
+                              and not incumbent.license_evidence and declared.license_evidence)
+        use_declared = not incumbent_license or completes_evidence
+    else:
+        use_declared = not incumbent.license or incumbent.license == "NOASSERTION"
+    return declared if use_declared else incumbent
 
 
 def _enrich(incumbent: Component, declared: Component) -> Component:
-    """Fill an incumbent's optional fields from the authored row, keeping identity."""
+    """Fill an incumbent's optional fields from the authored row, keeping identity.
 
+    Evidence and text describe one license, so they come from the row that
+    supplies the license.
+    """
+
+    licensed = _license_source(incumbent, declared)
     return cast(
         Component,
         dataclasses.replace(
             incumbent,
-            license=incumbent.license or declared.license,
+            license=licensed.license,
             provenance=incumbent.provenance or declared.provenance,
             upstream_sbom=incumbent.upstream_sbom or declared.upstream_sbom,
+            name=incumbent.name or declared.name,
+            version=incumbent.version or declared.version,
+            license_evidence=licensed.license_evidence,
+            source_url=incumbent.source_url or declared.source_url,
+            license_text=licensed.license_text,
         ),
     )
 
@@ -516,10 +707,15 @@ def _recover_one_kit_inventory(
     revision = source.get("revision")
     if not all(isinstance(v, str) and v for v in (kit_id, kit_version, source_id, revision)):
         return [], [validation.Diagnostic("component-boundary.kit-record-invalid", path=path)]
-    inventory = _open_kit_inventory(source_id, revision, kit_id, kit_version, kit_source_resolver)
+    inventory = None
+    code = "component-boundary.kit-source-unavailable"
+    try:
+        inventory = _open_kit_inventory(source_id, revision, kit_id, kit_version, kit_source_resolver)
+    except ComponentBoundaryError:
+        code = "license.evidence-unreadable"
     if inventory is None:
-        return [], [validation.Diagnostic("component-boundary.kit-source-unavailable", path=path)]
-    return [{**entry, "__kit_id": kit_id} for entry in inventory], []
+        return [], [validation.Diagnostic(code, path=path)]
+    return [{**entry, "__kit_id": kit_id, "__kit_version": kit_version} for entry in inventory], []
 
 
 def _open_kit_inventory(
@@ -548,11 +744,19 @@ def _open_kit_inventory(
         )
     except kits_module.KitError:
         return None
-    return [
-        entry
-        for entry in release.document.get("component_inventory", ())
-        if isinstance(entry, dict)
-    ]
+    entries = []
+    for row in release.document.get("component_inventory", ()):
+        if not isinstance(row, dict):
+            continue
+        entry = dict(row)
+        evidence = entry.get("license_evidence")
+        if isinstance(evidence, str) and not licensing.is_https_url(evidence):
+            try:
+                entry["__license_text"] = licensing.read_license_text(release.root, evidence)
+            except (OSError, ValueError) as exc:
+                raise ComponentBoundaryError("license.evidence-unreadable") from exc
+        entries.append(entry)
+    return entries
 
 
 def _load_lockfile(pack_root: str | os.PathLike[str]) -> object:
@@ -575,15 +779,18 @@ def _associated_artifact_ids(pack_root: str | os.PathLike[str]) -> frozenset[str
 
 
 def _unknown_artifact_diagnostics(
-    pack_root: str | os.PathLike[str], declared: Sequence[Component]
+    pack_root: str | os.PathLike[str], declared: Sequence[Component],
+    incumbents: Sequence[Component] = (),
 ) -> list[validation.Diagnostic]:
     """Flag authored associated-artifact rows the pack does not actually contain."""
 
+    known = _associated_artifact_ids(pack_root) | {
+        c.ref for c in incumbents if c.authority == "associated-artifact"}
     return [
         validation.Diagnostic("component-boundary.artifact-unknown", path=component.id)
         for component in declared
         if component.authority == "associated-artifact"
-        and component.ref not in _associated_artifact_ids(pack_root)
+        and component.ref not in known
     ]
 
 
@@ -614,7 +821,16 @@ def pack_component_boundary(
         schema_diagnostics, declared = validate_publication_supply_document(document)
         if schema_diagnostics:
             return declared, schema_diagnostics
-        diagnostics.extend(_unknown_artifact_diagnostics(pack_root, declared))
+        completed = []
+        for component in declared:
+            row = dataclasses.asdict(component)
+            codes = licensing.validate_declaration(row, root=pack_root, allow_free_text=True)
+            diagnostics.extend(validation.Diagnostic(code, path=component.id) for code in codes)
+            if not codes and component.license_evidence and not licensing.is_https_url(component.license_evidence):
+                component = dataclasses.replace(component, license_text=licensing.read_license_text(
+                    pack_root, component.license_evidence))
+            completed.append(component)
+        declared = tuple(completed)
 
     kit_inventories, kit_diagnostics = _recover_kit_inventories(pack_root, kit_source_resolver)
     diagnostics.extend(kit_diagnostics)
@@ -629,6 +845,8 @@ def pack_component_boundary(
         kit_inventories=kit_inventories,
         scenarios=scenarios or (),
     )
+    incumbents.extend(_bundled_npm_components(pack_root))
+    diagnostics.extend(_unknown_artifact_diagnostics(pack_root, declared, incumbents))
     components, merge_diagnostics = merge_components(incumbents, list(declared))
     diagnostics.extend(merge_diagnostics)
     return tuple(components), diagnostics

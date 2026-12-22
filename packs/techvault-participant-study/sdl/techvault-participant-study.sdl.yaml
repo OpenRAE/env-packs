@@ -2424,7 +2424,7 @@ content:
         exact_artifact:
           artifact_id: techvault-wazuh-falco-rules
           version: 0.0.0
-          digest: sha256:b5bfba268ac98b2046322c5b363d628083bf4f935aa56daa2f6264fbf93ffeb4
+          digest: sha256:0b05bbd7718307b036f466df27bddd1e04a66d8ea3a72add83d43198a858f19b
           media_type: application/xml
         permitted_routes:
           - mechanism: *wazuh-content-copy
@@ -2687,7 +2687,7 @@ content:
         exact_artifact:
           artifact_id: techvault-misp-sync-src
           version: 0.0.0
-          digest: sha256:c872e56e963934883190f7fed307116504c39d6771a528852a8b4e27682e8b91
+          digest: sha256:7a52d5b2be3f02b695ad6859892a8ef0ad1b47b836767e91c7eb04877231a1f6
           media_type: application/x-tar
         permitted_routes:
           - mechanism:

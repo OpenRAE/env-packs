@@ -16,3 +16,4 @@ contents:
 compatibility_manifest: pack.compatibility.yaml
 provenance_ledger: docs/provenance-ledger.yaml
 associated_artifact_manifest: associated-artifacts.json
+publication_supply: publication-supply.yaml

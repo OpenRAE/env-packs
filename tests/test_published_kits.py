@@ -17,7 +17,7 @@ from raes_env_packs.kits import KitSource, build_kit_catalog, load_kit_release
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RELEASE_COUNT = 134
+EXPECTED_RELEASE_COUNT = 176
 
 MULTI_NODE_DEPENDENCIES = {
     "infrastructure.observability-evidence-store": {
@@ -120,6 +120,38 @@ def _seed_value_is_meaningful(value: object) -> bool:
 
 
 class PublishedKitTests(unittest.TestCase):
+    def test_each_current_kit_declares_component_licenses(self) -> None:
+        releases = _newest_releases()
+        for path in releases:
+            with self.subTest(kit=path.parent.name):
+                release = load_kit_release(path)
+                rows = release.document["component_inventory"]
+                self.assertTrue(rows)
+                identities = set()
+                for row in rows:
+                    for field in ("name", "version", "license", "license_evidence"):
+                        self.assertTrue(row.get(field), f"{release.id}: missing {field}")
+                    self.assertNotEqual(row["license"], "NOASSERTION")
+                    self.assertNotIn("checked", row)
+                    self.assertNotIn("note", row)
+                    if "source_url" in row:
+                        self.assertIsInstance(row["source_url"], str)
+                    identity = (row["ref"], row["name"])
+                    self.assertNotIn(identity, identities)
+                    identities.add(identity)
+                    evidence = row["license_evidence"]
+                    if not evidence.startswith("https://"):
+                        self.assertIn(evidence, release.inventory)
+        self.assertEqual(len(releases), 45)
+
+    def test_collection_excludes_application_api_service(self) -> None:
+        self.assertFalse((ROOT / "kits/infrastructure.application-api-service").exists())
+        source = KitSource(id="openrae-env-packs", revision="test-revision", root=str(ROOT))
+        self.assertNotIn(
+            "infrastructure.application-api-service",
+            {entry["id"] for entry in build_kit_catalog((source,))["entries"]},
+        )
+
     def test_issue_225_kits_have_accurate_static_surfaces(self) -> None:
         for slug, facts in ISSUE_225_KITS.items():
             node_id, source, parameter, listener, seed_item = facts
@@ -498,7 +530,7 @@ class PublishedKitTests(unittest.TestCase):
             "infrastructure.windows-active-directory-domain-controller",
             "infrastructure.browser-workstation",
             "infrastructure.authoritative-dns-service",
-            "infrastructure.application-api-service",
+            "infrastructure.static-web-service",
             "infrastructure.postgresql-database",
             "infrastructure.wazuh-security-monitoring-stack",
             "infrastructure.telemetry-collector",

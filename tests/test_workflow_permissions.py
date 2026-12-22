@@ -157,6 +157,20 @@ class TopLevelPermissionsTests(unittest.TestCase):
 class JobLevelPermissionsTests(unittest.TestCase):
     """Writes are allowed, but only where they are actually needed."""
 
+    def test_ci_licenses_has_only_read_access_and_no_persisted_credentials(self) -> None:
+        data = _load(_WORKFLOW_DIR / "ci.yml")
+        self.assertIn("licenses", data["jobs"])
+        job = data["jobs"]["licenses"]
+        self.assertEqual(job.get("permissions"), {"contents": "read"})
+        self.assertNotIn("environment", job)
+        self.assertFalse(any("secrets." in value for value in _scalars(job)))
+        checkouts = [s for s in _steps(job) if s.get("uses", "").startswith("actions/checkout@")]
+        self.assertTrue(checkouts)
+        for step in checkouts:
+            self.assertIs(step.get("with", {}).get("persist-credentials"), False)
+        for step in _steps(job):
+            self.assertNotIn("${{", step.get("run", ""))
+
     def test_jobs_that_declare_permissions_use_a_mapping(self) -> None:
         # A job-level `write-all` is as bad as a top-level one: it hands every
         # scope to the job rather than the ones it uses.

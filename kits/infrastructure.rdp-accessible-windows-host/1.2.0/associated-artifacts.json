@@ -1,0 +1,129 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.rdp-accessible-windows-host-associated-artifacts",
+  "manifest_version": "1.2.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "rdp-accessible-windows-host",
+    "ref_version": null,
+    "ref_digest": "sha256:555367fc929855e78a02da2e1f1281883b6a575c1b755ad0dcd70a43fa78d148",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "6a455290ef0b1a618afb2734fd32a49da7a67e5c1eae3fdb240bfff03edd1fa1"
+      },
+      "size_bytes": 487,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "230c7f3a82600237dada0765c6b83dabe189141364f38b3c239e38c13ff7b41a"
+      },
+      "size_bytes": 514,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c2ffbba9154e990939a59a353fff6935a4f04e9189adcd70ce78ae6ddb73ed64"
+      },
+      "size_bytes": 592,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b36b4b23ba759d673c578a5fc475cf08d7f03810a3a6e91762c5a39e9ebccdde"
+      },
+      "size_bytes": 3053,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-LicenseRef-Microsoft-Windows-Server-2022": {
+      "artifact_id": "license-LicenseRef-Microsoft-Windows-Server-2022",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/LicenseRef-Microsoft-Windows-Server-2022.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8bb1d925bd69e0b96ece68275b435589d2297a16d5fe06778b38f4e9ff7c0ac1"
+      },
+      "size_bytes": 42659,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "355e1ebb089f419113a3316ee720bbe03c1c6558fd5b2e30c0f752be0af06cf1"
+      },
+      "size_bytes": 2734,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "75e50d30debd4a297acae198755b1584789bf98ed947ad0cdc3b63850331b500"
+      },
+      "size_bytes": 262,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.rdp-accessible-windows-host@1.2.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:0bf671d5cdd032088ac41468bd79f8d3ab946f97a37cc21f5aa8c3d5df0d070f"
+}

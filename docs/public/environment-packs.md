@@ -178,6 +178,73 @@ follow [distribute and verify](distribution.md). Publishing requires the pack to
 opt into [content identity](#content-identity). The release tool generates the
 SBOM from the pack's component boundary and binds it to that identity.
 
+## Component license declarations
+
+Point `pack.yaml` at the component declaration file:
+
+```yaml
+publication_supply: publication-supply.yaml
+```
+
+In that file, add pack components to `component_boundary`.
+Include products that the pack ships, pins, installs, runs, or imports.
+Use `name` for the product and `version` for the release examined for its license.
+Set `license` to an SPDX license expression.
+Use `NOASSERTION` when the license is unknown.
+
+Set `license_evidence` to an HTTPS license URL or a bundled file path relative to the pack root.
+Use evidence from the examined release or source revision.
+Set `source_url` to the matching HTTPS source URL when source is available.
+URLs must contain no credentials.
+
+For a license outside the SPDX list, use a `LicenseRef-` identifier and bundle the license text.
+Set `license_evidence` to that text file.
+Include the declaration and bundled text in the pack's associated-artifact manifest when the pack uses content identity.
+
+The Redis row in `packs/techvault/publication-supply.yaml` provides this example.
+This excerpt keeps the component identity and license fields:
+
+```yaml
+schema_version: environment-pack-publication-supply/v1
+component_boundary:
+  - id: component-8-redis
+    scope: external
+    kind: executable
+    authority: author-declared-external
+    ref: Redis
+    name: Redis
+    version: 7.4.12
+    license: (LicenseRef-RSALv2 OR SSPL-1.0) AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT
+    license_evidence: licenses/RSALv2-redis-7.4.12-LICENSE.txt
+    source_url: https://github.com/redis/redis/tree/7.4.12
+    description: Cache for MISP.
+```
+
+A declaration covers the named product, not a complete container or virtual machine image.
+Image redistribution needs the SBOM of the selected image.
+
+The boundary includes every selected kit component, including `unresolved` and `external` rows.
+It also includes locked RAES modules, exact SDL artifacts, bundled npm lock entries, and pack additions.
+
+A pack row can complete a missing, invalid, or `NOASSERTION` license.
+It cannot replace a valid SPDX expression other than `NOASSERTION`.
+Two different valid expressions or a conflicting digest fail publication.
+The license, evidence, and bundled text come from the same row.
+For equal expressions, an authored row can supply the license data when the derived row has no evidence.
+
+An authored unknown license preserves derived free text.
+Authored rows with the same `ref` and different names remain separate components.
+A repeated authored `ref` with the same or no name fails publication.
+A new `shipped` or `pinned` row needs a digest unless it matches a derived component by `ref`.
+Those scopes cannot use `author-declared-external` authority.
+
+The tool calculates the permissive category from the pinned Blue Oak Council License List, version 16.
+Authors never supply this category.
+The package accepts `NOASSERTION` and keeps compatibility with older declarations.
+The first-party content check rejects missing, invalid, and unknown licenses, and requires evidence.
+Correct copyleft and proprietary declarations pass the first-party content check.
+See [the pack SBOM](distribution.md#read-component-licenses) for consumer fields and review limits.
+
 ## Catalog projection
 
 `raes-pack-catalog` renders a versioned, machine-readable

@@ -1,0 +1,78 @@
+schema_version: environment-pack-kit/v1
+id: infrastructure.inference-api-gateway
+version: 1.3.0
+title: Inference API gateway
+summary: Reusable inference api gateway with domain-specific configuration, declared
+  service surfaces, seeded objects, and pack-local integration material.
+concern: ai-model
+released_at: '2026-12-22T00:00:00Z'
+module:
+  path: module.sdl.yaml
+assets:
+- source: assets/integration.md
+  target: assets/kits/inference-api-gateway/integration.md
+  visibility: operator
+  artifact_id: integration-material
+- source: assets/seed.yaml
+  target: assets/kits/inference-api-gateway/seed.yaml
+  visibility: operator
+  artifact_id: seed-profile
+resources:
+  cpu_cores: 2
+  memory_mib: 2048
+  storage_mib: 4096
+  notes: Planning estimates only; realization sizing remains backend-owned.
+prerequisites:
+- kind: external
+  id: model-services
+  version: raes-3.2
+  description: Bind routes to one or more imported model-serving services.
+limitations:
+- Declares static infrastructure, seeded state, and integration surfaces only.
+- Does not claim launch, readiness, traffic attachment, credential delivery, or runtime
+  evidence.
+- Bind routes to one or more imported model-serving services.
+- Component declarations cover the named examined products, not complete images or
+  their dependency closure. Image redistribution requires the SBOM of the selected
+  image.
+license:
+  expression: MIT
+  redistribution: open
+  attribution: OpenRAE contributors
+tests:
+- path: tests/composition.yaml
+  kind: validate
+- path: tests/composition.yaml
+  kind: parameter-variation
+- path: tests/composition.yaml
+  kind: multi-kit
+component_inventory:
+- ref: /nodes/gateway/source
+  scope: unresolved
+  authority: raes-source
+  name: litellm
+  version: 1.114.2
+  license: MIT AND Apache-2.0
+  license_evidence: https://raw.githubusercontent.com/BerriAI/litellm/v1.114.2/LICENSE
+  source_url: https://github.com/BerriAI/litellm/archive/refs/tags/v1.114.2.tar.gz
+  description: RAES carries the declared litellm stable source; immutable artifact
+    selection remains unresolved until pack publication. The gateway install extra
+    "proxy" requires litellm-enterprise==0.1.94.post1, which has a proprietary license.
+    This expression does not cover that package.The separate litellm-enterprise entry
+    covers it. The newest "-stable" tag is the older 1.83.14.
+- ref: /nodes/gateway/source
+  scope: unresolved
+  authority: raes-source
+  name: litellm-enterprise
+  version: 0.1.94.post1
+  license: LicenseRef-LiteLLM-Enterprise
+  license_evidence: licenses/LicenseRef-LiteLLM-Enterprise.txt
+  source_url: https://files.pythonhosted.org/packages/70/a0/c1eb210fde0f1f832d84b02a5cf866b194e1a1b60005c76ef15e47c70da5/litellm_enterprise-0.1.94.post1.tar.gz
+  description: 'RAES carries the declared litellm stable source; immutable artifact
+    selection remains unresolved until pack publication. Required by the litellm 1.114.2
+    "proxy" extra. Proprietary: production use needs a BerriAI Enterprise license,
+    and redistribution is forbidden. PyPI metadata says LicenseRef-Proprietary. The
+    text is LICENSE.md from the PyPI source distribution (sha256 10714dcfe30665ffa3fb2cd071bffcf0288443ef91940f3317c2886951eafd08);
+    the wheel has the same bytes. source_url is that source distribution; its package
+    files are identical to those in the wheel.'
+associated_artifact_manifest: associated-artifacts.json

@@ -1,10 +1,7 @@
 # Build environments from infrastructure kits
 
-An infrastructure kit is a reusable piece of environment source: a RAES SDL
-module plus its pack-local assets, documentation, tests, provenance, resource
-estimates, and software-component inventory inputs. It is the part you should
-not have to recreate each time you need a domain controller, workstation,
-database, mail system, model service, or observability stack.
+An infrastructure kit combines a RAES SDL module with pack-local assets, documentation, tests, and provenance.
+It also includes resource estimates and software-component inventory inputs. Reuse a kit for a domain controller, workstation, database, mail system, model service, or observability stack.
 
 Kits do not add a runtime layer. After composition, the result is an ordinary
 environment pack containing editable RAES SDL, ordinary assets,
@@ -12,8 +9,8 @@ environment pack containing editable RAES SDL, ordinary assets,
 `kit.materializations.json` ownership record. A backend sees the resulting RAES
 scenario; it does not call a kit API.
 
-The complete first-party collection is published under `kits/`. Its scope and
-release quality bar are defined by the [kit content strategy](kit-content-strategy.md).
+The repository publishes the complete first-party collection under `kits/`.
+The [kit content strategy](kit-content-strategy.md) defines its scope and release quality bar.
 
 ## What an author gets
 
@@ -39,7 +36,7 @@ and discovery functions print and log nothing.
 
 ## When a kit requires a virtual machine
 
-A kit lets the backend choose the compute substrate unless the kit can't work
+A kit lets the backend choose the compute substrate unless the kit cannot work
 without a particular one. Each node states this in the kit's `module.sdl.yaml`
 as a RAES compute-substrate constraint. A Linux kit leaves the choice open:
 
@@ -96,7 +93,7 @@ qualification boundary.
 It also exports a benign seed inventory.
 The `daemon_active_state` parameter selects `active` or `inactive` typed service state.
 The backend supplies the service binding, kernel-compatible artifacts, target PID, and enforcement arguments.
-No upstream service unit or executable is bundled.
+The kit bundles no upstream service unit or executable.
 Service activity alone does not establish effective protection.
 
 The compute substrate remains open.
@@ -152,7 +149,7 @@ running kit code, or contacting the network. The source root contains `kits/`;
 it is also usable with the CLI's existing source arguments.
 
 The helper requires filesystem-backed installed resources. If they are absent
-or the package is loaded from a ZIP file, it raises `KitError` without extracting
+or a ZIP file supplies the package, it raises `KitError` without extracting
 files or searching a checkout. Editable installations should use an explicit
 checkout source as shown below.
 
@@ -212,10 +209,9 @@ printf '%s\n' '{"deployment_profile":"standard","service_label":"directory"}' |
     --preview --json
 ```
 
-Preview constructs and validates the complete successor in private staging, but
-does not change the pack, write its lock, create a RAES cache in it, execute
-content, or contact a registry. Remove `--preview` to commit the exact proposal.
-Parameter values are read from stdin and are not repeated in preview output.
+Preview constructs and validates the complete successor in private staging.
+It does not change the pack, write its lock, create a RAES cache, execute content, or contact a registry. Remove `--preview` to commit the exact proposal.
+The tool reads parameter values from stdin and omits them from preview output.
 
 Repeat the operation with distinct namespaces to add endpoints, DNS,
 application, data, and observability services. Namespace, export, version,
@@ -224,9 +220,8 @@ conflicts are blocking diagnostics.
 
 For a complete security-operations example, follow the verified
 [defensive-tooling composition](defensive-tooling-composition.md) walkthrough.
-It composes the published Wazuh and Suricata releases, declares one
-supported relationship at the pack root, and keeps static environment state
-separate from runtime telemetry and backend realization.
+It composes the published Wazuh and Suricata releases and declares one supported relationship at the pack root.
+It separates static environment state from runtime telemetry and backend realization.
 
 ## Update, replace, and remove
 
@@ -263,24 +258,22 @@ raes-pack-kit remove environments/realistic-lab gateway --preview --json
 ```
 
 If an author changed an owned file after materialization, update, replacement,
-and removal stop with `kit.author-modification.conflict`. Unowned files are not
-selected by filename or byte similarity. Shared SDL and lock files carry
+and removal stop with `kit.author-modification.conflict`. The tool does not select unowned files by filename or byte similarity. Shared SDL and lock files carry
 explicit multi-owner state and are rewritten only as part of a fully validated
 successor.
 
-Kit assets can be placed only below `assets/briefing/`, `assets/content/`,
+The tool places kit assets only below `assets/briefing/`, `assets/content/`,
 `assets/kits/`, or `docs/kits/`. They cannot add pack validators, tests, hooks,
 or workflows. Catalog titles are also treated as untrusted terminal text.
 
 Release inspection parses the kit module in memory and denies imports. Local
 composition resolves imports through RAES with an empty registry policy;
-`raes-trust.yaml` and known secret-file names are refused before content reads.
+the tool refuses `raes-trust.yaml` and known secret-file names before content reads.
 An MCP host uses [separate preparation and review steps](mcp.md) before applying
 a kit proposal.
 
 An exceptionally rare failed recovery exchange returns a tool failure and a
-`recovery:` path. That directory contains the preserved original pack; do not
-delete it until the target and recovery copy have been inspected.
+`recovery:` path. That directory contains the preserved original pack; inspect the target and recovery copy before you delete it.
 
 ## Validate the ordinary result
 
@@ -310,3 +303,55 @@ author actually has. Mutable or runtime-selected software remains explicitly
 Component inventory is an input to pack SBOM publication. It is not an SBOM
 format, signature, attestation, safety result, or proof that a backend realized
 the service.
+
+## Declare component licenses
+
+In `kit.yaml`, use `component_inventory` for component declarations.
+The top-level `license` object covers only the kit files.
+It does not supply a license for the components.
+Use one row for each named product, including products with `external` or `unresolved` scope.
+
+Each row has these license fields:
+
+| Field | Author input |
+| --- | --- |
+| `name` | Name of the product. |
+| `version` | Exact release examined for the license. |
+| `license` | SPDX license expression, or `NOASSERTION` when unknown. |
+| `license_evidence` | HTTPS URL of the examined license, or a bundled license file path relative to the kit root. |
+| `source_url` | HTTPS URL of the matching source, when available. |
+
+Use evidence from the examined release or source revision.
+Do not put credentials in URLs.
+Omit `source_url` when no source is available.
+For a license outside the SPDX list, use a `LicenseRef-` identifier and bundle its text.
+Set `license_evidence` to that text file.
+Include the file in the kit's associated-artifact manifest.
+
+This component row comes from `infrastructure.secrets-store` version `1.3.0`:
+
+```yaml
+component_inventory:
+  - ref: /nodes/secrets_store/source
+    scope: unresolved
+    authority: raes-source
+    name: openbao
+    version: 2.7.4
+    license: MPL-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT
+    license_evidence: https://raw.githubusercontent.com/openbao/openbao/v2.7.4/LICENSE
+    source_url: https://github.com/openbao/openbao/archive/refs/tags/v2.7.4.tar.gz
+    description: >-
+      RAES carries the declared openbao source; immutable artifact selection
+      remains unresolved until pack publication. The product build also bundles third-party
+      components that this entry does not list.
+```
+
+A declaration covers the named product, not a complete container or virtual machine image.
+If you redistribute an image, obtain the SBOM of that image.
+
+The tool calculates the permissive category from the pinned Blue Oak Council License List, version 16.
+Do not author a category field.
+The first-party content check requires a known license and evidence in each current kit release.
+A correct copyleft or proprietary declaration passes that check.
+Older kit releases stay valid; components without declarations appear as `NOASSERTION` in the pack SBOM.
+See [component declarations](environment-packs.md#component-license-declarations) and [consumer SBOM use](distribution.md#read-component-licenses).

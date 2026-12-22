@@ -7,8 +7,8 @@ sources:
     license: MIT
     usage: adapted
     attribution_required: true
-    attribution: Copyright (c) 2026 Brad Edwards
-    used: Full SDL and the tracked files represented by assets/content.
+    attribution: Copyright (c) 2025 APTL Contributors
+    used: Full SDL and tracked content, except the original pack-authored Falco event rules.
     url: https://github.com/Brad-Edwards/aptl
     ref: 3db5171f3e4add842efd1d81fa0d4fe078511b7e
   - source_id: environment-pack-authorship
@@ -54,6 +54,13 @@ artifacts:
     classification: open
     sources: [aptl-techvault, environment-pack-authorship]
     description: Synthetic lab content bound to exact SDL artifact requirements.
+  - artifact_id: falco-event-rules
+    path: assets/content/falco_rules.xml
+    classification: open
+    sources: [environment-pack-authorship]
+    description: >-
+      Original Wazuh rules for Falco JSON events, written from the Falco output
+      and Wazuh rule syntax references under the pack MIT license.
   - artifact_id: pack-contract
     path: profiles/
     classification: open

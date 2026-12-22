@@ -21,17 +21,33 @@ from tests.test_kit_materialization import _write_content_identified_pack
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT_ID = "infrastructure.owlbear-protected-target"
-RELEASE = ROOT / "kits" / KIT_ID / "1.0.0"
+RELEASE = ROOT / "kits" / KIT_ID / "1.1.0"
 REVISION = "fa4497f3273517611e2d62f5fb32c620a00a9681"
 INPUTS = {"kernel_module", "daemon_binary", "game_binary", "signature_database"}
 
 
 class OwlbearKitTests(unittest.TestCase):
+    def test_new_owlbear_release_uses_file_header_licenses(self):
+        from packaging.version import Version
+
+        newest = max(RELEASE.parent.iterdir(), key=lambda path: Version(path.name))
+        release = kits.load_kit_release(newest)
+        rows = {row.get("name"): row for row in release.document["component_inventory"]}
+        for name in ("owlbear-kernel-module", "owlbear-daemon"):
+            self.assertIn(name, rows)
+            self.assertEqual(rows[name]["license"], "GPL-2.0-only")
+        self.assertEqual(rows["owlbear-game"]["license"], "MIT AND GPL-2.0-only")
+        self.assertEqual(rows["owlbear-signatures"]["license"], "MIT")
+        provenance = (newest / "assets/provenance.md").read_text()
+        self.assertIn("GPL-2.0-only", provenance)
+        self.assertIn("file headers", provenance)
+        self.assertIn("GPL-2.0-only", release.document["license"]["attribution"])
+
     def test_release_is_admitted_with_every_member_byte_bound(self):
         self.assertTrue(RELEASE.is_dir(), "the Owlbear kit release is missing")
         release = kits.load_kit_release(RELEASE)
         self.assertEqual(release.id, KIT_ID)
-        self.assertEqual(release.version, "1.0.0")
+        self.assertEqual(release.version, "1.1.0")
         self.assertEqual(release.document["concern"], "security-operations")
         self.assertEqual(
             len(release.associated_artifacts.artifacts), len(release.inventory) - 1
@@ -50,14 +66,14 @@ class OwlbearKitTests(unittest.TestCase):
         root = Path(temporary.name)
         shutil.copy2(RELEASE / "module.sdl.yaml", root / "owlbear.sdl.yaml")
         imports = [{"source": "local:owlbear.sdl.yaml", "namespace": "protected",
-                    "version": "1.0.0", "parameters": parameters}]
+                    "version": "1.1.0", "parameters": parameters}]
         if companion:
             shutil.copy2(
-                ROOT / "kits/infrastructure.telemetry-collector/1.2.0/module.sdl.yaml",
+                ROOT / "kits/infrastructure.telemetry-collector/1.3.0/module.sdl.yaml",
                 root / "collector.sdl.yaml",
             )
             imports.append({"source": "local:collector.sdl.yaml", "namespace": "telemetry",
-                            "version": "1.2.0", "parameters": {"pipeline_name": "owlbear"}})
+                            "version": "1.3.0", "parameters": {"pipeline_name": "owlbear"}})
         scenario_path = root / "scenario.sdl.yaml"
         scenario_path.write_text(yaml.safe_dump({"name": "owlbear-composition", "imports": imports}))
         return parse_sdl_file(scenario_path, migration_policy="accept")
@@ -85,7 +101,7 @@ class OwlbearKitTests(unittest.TestCase):
                     self.assertEqual(content.source.version, REVISION)
                 model = compile_scenario_runtime_model(scenario, parameters={})
                 self.assertFalse(model.diagnostics)
-                self.assertEqual(_plan_release(RELEASE, "1.0.0", cases[name]), set())
+                self.assertEqual(_plan_release(RELEASE, "1.1.0", cases[name]), set())
 
     def test_invalid_daemon_state_is_rejected_by_raes(self):
         with self.assertRaisesRegex(SDLParseError, "allowed_values"):

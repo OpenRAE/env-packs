@@ -74,12 +74,12 @@ python -c "from raes_env_packs import validate_pack; print(validate_pack('enviro
 True
 ```
 
-Creating a pack needs Linux: the wizard publishes it with the Linux `renameat2`
-system call, which macOS does not provide. Kit changes and
+Creating a pack needs Linux: the wizard uses the Linux `renameat2` system call.
+macOS does not provide that call. Kit changes and
 `raes-pack-dist install --apply` need Linux for the same reason.
 
-`validate_pack` is the check a consumer runs before trusting a pack: it reads the
-staged files, returns a result, prints nothing, and never runs the pack's code.
+Run `validate_pack` before you trust a pack.
+It reads staged files and returns a result, without output or execution of pack code.
 The [quickstart](https://raes-environment-packs.readthedocs.io/en/latest/quickstart.html) walks
 through it step by step.
 
@@ -89,6 +89,7 @@ through it step by step.
   and the [pack reference](https://raes-environment-packs.readthedocs.io/en/latest/environment-packs.html),
   then compose common infrastructure from [kits](https://raes-environment-packs.readthedocs.io/en/latest/kits.html).
 - **Consume a pack** — see [validating a pack](https://raes-environment-packs.readthedocs.io/en/latest/validating.html).
+  Before redistribution, read [component licenses in the SBOM](docs/public/distribution.md#read-component-licenses).
 - **Contribute** — read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Full documentation is on [Read the Docs](https://raes-environment-packs.readthedocs.io/en/latest/).
@@ -96,11 +97,12 @@ Full documentation is on [Read the Docs](https://raes-environment-packs.readthed
 ## What this is and is not
 
 This project defines the pack format and tools, publishes first-party reusable
-kits, and hosts major example packs. It does **not** run a scenario or define
-scenario meaning — the RAES scenario language and its semantics belong to
-[RAES](https://github.com/OpenRAE/rae), and this project consumes them from a
-`raes` release at or above a minimum version. It is a single-maintainer project with no support
-SLA. See the
+kits, and hosts major example packs. It does **not** run a scenario or define scenario meaning.
+[RAES](https://github.com/OpenRAE/rae) owns the scenario language and its semantics.
+This project consumes a `raes` release at or above a minimum version.
+
+It is a single-maintainer project.
+It has no support SLA. See the
 [limitations](https://raes-environment-packs.readthedocs.io/en/latest/limitations.html) for the
 full picture.
 
@@ -114,13 +116,11 @@ python -m unittest discover -s tests
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the full setup, test, and submission path.
-Maintainer records — decision records, CI, and release mechanics — are indexed in
-[docs/README.md](docs/README.md).
+[docs/README.md](docs/README.md) indexes maintainer records for decisions, CI, and releases.
 
 ## Releases
 
-Releases are managed by [release-please](https://github.com/googleapis/release-please):
-merge-driven, nothing hand-run. Your **Conventional Commit PR title** is the
+[release-please](https://github.com/googleapis/release-please) manages releases after merges. Your **Conventional Commit PR title** is the
 release decision — `feat:` is a minor bump, `fix:` a patch, `docs:`/`chore:` no
 release. You never edit the version or `CHANGELOG.md`; release-please owns both.
 See [CONTRIBUTING.md](CONTRIBUTING.md#releases) for the details.

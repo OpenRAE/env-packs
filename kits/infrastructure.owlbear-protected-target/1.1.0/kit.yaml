@@ -1,0 +1,221 @@
+schema_version: environment-pack-kit/v1
+id: infrastructure.owlbear-protected-target
+version: 1.1.0
+title: Owlbear protected target
+summary: ARM64 Linux target with Owlbear artifact inputs and configurable daemon activity.
+  Static authoring content only.
+concern: security-operations
+released_at: '2026-12-22T00:00:00Z'
+module:
+  path: module.sdl.yaml
+assets:
+- source: assets/integration.md
+  target: assets/kits/owlbear-protected-target/integration.md
+  visibility: operator
+  artifact_id: integration-material
+- source: assets/seed.yaml
+  target: assets/kits/owlbear-protected-target/seed.yaml
+  visibility: operator
+  artifact_id: seed-profile
+- source: assets/provenance.md
+  target: assets/kits/owlbear-protected-target/provenance.md
+  visibility: operator
+  artifact_id: source-provenance
+resources:
+  cpu_cores: 2
+  memory_mib: 4096
+  storage_mib: 8192
+  notes: Planning estimate for the reference workload, not a measured minimum. Both
+    profile labels use these estimates.
+prerequisites:
+- kind: external
+  id: owlbear-kernel-compatible-artifacts
+  version: fa4497f3273517611e2d62f5fb32c620a00a9681
+  description: 'Admit ARM64 Owlbear build outputs for the selected Linux kernel. Reference
+    platform: Ubuntu 24.04, kernel 6.17, BTF, BPF LSM, and module support.'
+- kind: external
+  id: owlbear-service-binding
+  version: '1'
+  description: Backend preparation must bind the portable service unit to owlbeard,
+    select the workload PID, supply runtime libraries and admit privileged kernel
+    operations.
+limitations:
+- Static authoring content only; no launch, readiness, runtime protection, or backend
+  qualification claim.
+- Binary inputs are not bundled. Source selectors name required outputs from the reference
+  revision; their immutable binary digests and trust remain unresolved until admission.
+- The daemon embeds the eBPF skeletons. Kernel compatibility and BPF LSM availability
+  require backend verification.
+- Daemon activity is configurable; enforcement mode and protected PID remain backend
+  preparation concerns. Inactive daemon state does not prove absent kernel protection.
+- No upstream service-manager unit is bundled. The backend must provide an admitted
+  binding for unit_id owlbear_protection.
+- No network listener, external telemetry service, cloud account, or attacker program
+  is declared.
+- Profile labels do not resize the target. Copied assets describe reference defaults
+  and are not parameter-rendered.
+- Fixed asset paths permit one materialization per pack. A different namespace does
+  not avoid asset collisions.
+- Component declarations cover the named examined products, not complete images or
+  their dependency closure. Image redistribution requires the SBOM of the selected
+  image.
+license:
+  expression: MIT
+  redistribution: open
+  attribution: 'OpenRAE contributors. Upstream Owlbear: Copyright (c) 2026 Brad Edwards.
+    The root LICENSE is MIT; examined kernel and daemon file headers are GPL-2.0-only.
+    The game combines MIT and GPL-2.0-only files; signatures use MIT. No upstream
+    code is bundled.'
+tests:
+- path: tests/composition.yaml
+  kind: validate
+- path: tests/composition.yaml
+  kind: parameter-variation
+- path: tests/composition.yaml
+  kind: multi-kit
+component_inventory:
+- ref: /nodes/target/source
+  scope: unresolved
+  authority: raes-source
+  name: ubuntu
+  version: 24.04.5
+  license: LicenseRef-Ubuntu-24.04-Distribution-Statement
+  license_evidence: licenses/LicenseRef-Ubuntu-24.04-etc-legal.txt
+  source_url: https://snapshot.ubuntu.com/ubuntu/20261213T000000Z/dists/noble-updates/main/source/Sources.xz
+  description: Ubuntu base artifact is selected and admitted by the backend. Text
+    is etc/legal from base-files 13ubuntu10.5, https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/base-files/13ubuntu10.5/base-files_13ubuntu10.5.tar.xz
+    (sha256 536ba84ca53e25f5c0aa46c144fddcdad1e477c7a470e70baccd17d7ecfdfc41). That
+    release sets 24.04.5 LTS. source_url is the noble-updates main source index in
+    the 2026-12-13 snapshot; the noble release pocket and other components are at
+    the same snapshot. Each package has its own license. The Canonical IP policy also
+    limits redistribution of modified Ubuntu under its trademarks; a copy is in licenses/canonical-intellectual-property-policy.txt.
+- ref: /content/kernel_module/source
+  scope: unresolved
+  authority: raes-source
+  name: owlbear-kernel-module
+  version: fa4497f3273517611e2d62f5fb32c620a00a9681
+  license: GPL-2.0-only
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/owlbear/fa4497f3273517611e2d62f5fb32c620a00a9681/kernel/owlbear_main.c
+  source_url: https://github.com/Brad-Edwards/owlbear/archive/fa4497f3273517611e2d62f5fb32c620a00a9681.tar.gz
+  description: Kernel-specific Owlbear loadable module. Binary identity and dependency
+    inventory require admitted build provenance. The root LICENSE is MIT; file headers
+    outrank it.
+- ref: /content/daemon_binary/source
+  scope: unresolved
+  authority: raes-source
+  name: owlbear-daemon
+  version: fa4497f3273517611e2d62f5fb32c620a00a9681
+  license: GPL-2.0-only
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/owlbear/fa4497f3273517611e2d62f5fb32c620a00a9681/daemon/main.c
+  source_url: https://github.com/Brad-Edwards/owlbear/archive/fa4497f3273517611e2d62f5fb32c620a00a9681.tar.gz
+  description: Owlbear daemon with embedded eBPF skeletons. Binary identity and dependency
+    inventory require admitted build provenance. The daemon links libbpf, libelf,
+    zlib, libcurl and OpenSSL (separate entries), and glibc through libpthread.
+- ref: /content/game_binary/source
+  scope: unresolved
+  authority: raes-source
+  name: owlbear-game
+  version: fa4497f3273517611e2d62f5fb32c620a00a9681
+  license: MIT AND GPL-2.0-only
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/owlbear/fa4497f3273517611e2d62f5fb32c620a00a9681/LICENSE
+  source_url: https://github.com/Brad-Edwards/owlbear/archive/fa4497f3273517611e2d62f5fb32c620a00a9681.tar.gz
+  description: 'Benign ncurses workload protected by Owlbear. Binary identity and
+    dependency inventory require admitted build provenance. Mixed: the binary includes
+    a GPL-2.0-only header. The game links ncurses (separate entry), and glibc through
+    libm.'
+- ref: /content/signature_database/source
+  scope: unresolved
+  authority: raes-source
+  name: owlbear-signatures
+  version: fa4497f3273517611e2d62f5fb32c620a00a9681
+  license: MIT
+  license_evidence: https://raw.githubusercontent.com/Brad-Edwards/owlbear/fa4497f3273517611e2d62f5fb32c620a00a9681/LICENSE
+  source_url: https://github.com/Brad-Edwards/owlbear/archive/fa4497f3273517611e2d62f5fb32c620a00a9681.tar.gz
+  description: Reference signature data for the Owlbear scanner. Binary identity and
+    dependency inventory require admitted build provenance.
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: linux
+  version: 6.17.13
+  license: GPL-2.0-only WITH Linux-syscall-note
+  license_evidence: https://raw.githubusercontent.com/gregkh/linux/v6.17.13/COPYING
+  source_url: https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.17.13.tar.xz
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. Version choice is a judgment:
+    the last 6.17 release, the kernel series of the kit reference platform. The row
+    pins no version. Upstream COPYING says that other licenses may also apply to individual
+    files.'
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: libbpf
+  version: 1.3.0
+  license: LGPL-2.1-only OR BSD-2-Clause
+  license_evidence: https://raw.githubusercontent.com/libbpf/libbpf/v1.3.0/LICENSE
+  source_url: https://github.com/libbpf/libbpf/archive/refs/tags/v1.3.0.tar.gz
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. Version choice is a judgment:
+    the upstream release that Ubuntu 24.04 packages. The row pins no version.'
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: libelf
+  version: '0.190'
+  license: (LGPL-3.0-or-later OR GPL-2.0-or-later) AND LGPL-2.1-or-later
+  license_evidence: https://sourceware.org/git/?p=elfutils.git;a=blob_plain;f=libelf/elf_begin.c;hb=refs/tags/elfutils-0.190
+  source_url: https://sourceware.org/elfutils/ftp/0.190/elfutils-0.190.tar.bz2
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. Part of elfutils. Version choice
+    is a judgment: the upstream release that Ubuntu 24.04 packages. The row pins no
+    version.'
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: zlib
+  version: '1.3'
+  license: Zlib
+  license_evidence: https://raw.githubusercontent.com/madler/zlib/v1.3/LICENSE
+  source_url: https://github.com/madler/zlib/archive/refs/tags/v1.3.tar.gz
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. Version choice is a judgment:
+    the upstream release that Ubuntu 24.04 packages. The row pins no version.'
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: ncurses
+  version: '6.4'
+  license: X11-distribute-modifications-variant AND BSD-3-Clause AND BSD-4-Clause-UC
+  license_evidence: https://raw.githubusercontent.com/ThomasDickey/ncurses-snapshots/v6_4/COPYING
+  source_url: https://ftp.gnu.org/gnu/ncurses/ncurses-6.4.tar.gz
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. The COPYING file is byte-identical
+    to the GNU 6.4 tarball. Version choice is a judgment: the upstream release that
+    Ubuntu 24.04 packages. The row pins no version.'
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: libcurl
+  version: 8.5.0
+  license: curl AND BSD-3-Clause AND ISC
+  license_evidence: https://raw.githubusercontent.com/curl/curl/curl-8_5_0/COPYING
+  source_url: https://github.com/curl/curl/archive/refs/tags/curl-8_5_0.tar.gz
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. Version choice is a judgment:
+    the upstream release that Ubuntu 24.04 packages. The row pins no version. The
+    kit row does not name this library; daemon/Makefile links it. No daemon source
+    includes a curl header.'
+- ref: https://github.com/Brad-Edwards/owlbear/tree/fa4497f3273517611e2d62f5fb32c620a00a9681
+  scope: external
+  authority: author-declared-external
+  name: openssl
+  version: 3.0.13
+  license: Apache-2.0 AND BSD-Source-Code AND CC0-1.0
+  license_evidence: https://raw.githubusercontent.com/openssl/openssl/openssl-3.0.13/LICENSE.txt
+  source_url: https://github.com/openssl/openssl/archive/refs/tags/openssl-3.0.13.tar.gz
+  description: 'Kernel, libbpf, libelf, zlib and ncurses compatibility require backend
+    admission. This is not a complete dependency SBOM. Version choice is a judgment:
+    the upstream release that Ubuntu 24.04 packages. The row pins no version. The
+    kit row does not name this library; daemon/Makefile links it. BSD-Source-Code
+    is a judgment: the KISA clauses are the same, the wording differs slightly.'
+associated_artifact_manifest: associated-artifacts.json

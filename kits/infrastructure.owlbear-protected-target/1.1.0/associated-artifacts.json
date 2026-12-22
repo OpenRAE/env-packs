@@ -1,0 +1,161 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.owlbear-protected-target-associated-artifacts",
+  "manifest_version": "1.1.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "owlbear-protected-target",
+    "ref_version": null,
+    "ref_digest": "sha256:f716e33e9fee7229796f3a44eb30e151e0703f75b8225b1ac3fd2a362a2435ca",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "0e77623a678aa4dd75448906f4c25808def88333cccb4af1050d30ea968f5ef7"
+      },
+      "size_bytes": 686,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c0830827fd45feaf67f1cde5a1def7cea0a4c343e75eaa1073e1ae7da3a26f8b"
+      },
+      "size_bytes": 2825,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "source-provenance": {
+      "artifact_id": "source-provenance",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/provenance.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "dfb1ee1424f91b247bb6dcd45fa031360e40315288eb19e4170f20f8a7817ae0"
+      },
+      "size_bytes": 2093,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "6108726120e8ad4a516d3033def33e623835c905e4c900d4022e6316810d3a16"
+      },
+      "size_bytes": 711,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "dad74a7c351537b8af348ac50e032156c893a8cf08a0e553c3c36a8403bb8123"
+      },
+      "size_bytes": 11972,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-LicenseRef-Ubuntu-24.04-etc-legal": {
+      "artifact_id": "license-LicenseRef-Ubuntu-24.04-etc-legal",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/LicenseRef-Ubuntu-24.04-etc-legal.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "9fa4ad4d7c2a346540c64c4c3619e389db894116f99a0fbbcc75a58bf2851262"
+      },
+      "size_bytes": 267,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-canonical-intellectual-property-policy": {
+      "artifact_id": "license-canonical-intellectual-property-policy",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/canonical-intellectual-property-policy.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "cf965650a49734922095f7df04a2d67b77e2a1646fd022afc13f060aa73c6b91"
+      },
+      "size_bytes": 8512,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "606534b3d5016e3b732812ea68775cd4f74710c680a5f68ef7c3779596bba203"
+      },
+      "size_bytes": 5607,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "08bd047cd79e0a4f6d161c94fc6d26c860248afe6447d2b84df690478f5cf1a9"
+      },
+      "size_bytes": 249,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.owlbear-protected-target@1.1.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:ec0199a4d230bcb63b78e74df7aa8e72dd3d55ac4490c1cc4cd69991010728ca"
+}

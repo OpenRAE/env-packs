@@ -1,7 +1,7 @@
 """Static workflow-contract guard for release build-provenance attestation.
 
-ADR 0015 requires the release ``publish`` job to attest the wheel and sdist it
-builds with GitHub's SLSA build-provenance action, before either publication
+ADR 0015 requires the release ``publish`` job to attest the checked wheel, sdist and SBOMs it
+receives with GitHub's SLSA build-provenance action, before either publication
 destination (PyPI, GitHub Release), so every released artifact is verifiable
 with ``gh attestation verify``. These are static checks: the acceptance
 contract (a real ``gh attestation verify`` pass) can only be met by an actual
@@ -80,20 +80,22 @@ class ReleaseAttestationContractTests(unittest.TestCase):
         self.assertIn("*.tar.gz", subject_path, "attestation must cover the sdist")
 
     def test_attestation_runs_before_publication_destinations(self) -> None:
-        build = self._index(
-            lambda s: "-m build" in str(s.get("run", "")))
+        self.assertIn("build", self.publish["needs"])
+        build_job = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))["jobs"]["build"]
+        self.assertTrue(any("-m build" in s.get("run", "") for s in build_job["steps"]))
+        checked = self._index(lambda s: " files verify " in s.get("run", ""))
         attest = self._index(
             lambda s: str(s.get("uses", "")).startswith(_ATTEST_ACTION))
         pypi = self._index(
             lambda s: str(s.get("uses", "")).startswith(_PYPI_ACTION))
         release_upload = self._index(
-            lambda s: "gh release upload" in str(s.get("run", "")))
+            lambda s: "gh release create" in str(s.get("run", "")))
 
-        for name, idx in (("build", build), ("attest", attest),
+        for name, idx in (("checked files", checked), ("attest", attest),
                           ("pypi publish", pypi), ("release upload", release_upload)):
             self.assertGreaterEqual(idx, 0, f"could not locate the {name} step")
 
-        self.assertLess(build, attest, "attestation must run after the artifacts are built")
+        self.assertLess(checked, attest, "attestation must follow verification of the checked artifacts")
         self.assertLess(attest, pypi, "attestation must run before PyPI publication")
         self.assertLess(attest, release_upload,
                         "attestation must run before the GitHub Release upload")

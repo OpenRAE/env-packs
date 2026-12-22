@@ -1,0 +1,129 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.smb-file-service-associated-artifacts",
+  "manifest_version": "1.3.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "smb-file-service",
+    "ref_version": null,
+    "ref_digest": "sha256:8b00dee9f07dc6db50d945e3e8558234f7671ae5daa41b465d48d78d710e5075",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "82e037da7221d91c9c42ba2cf876ed07f9987a834923228c57c21b706d748939"
+      },
+      "size_bytes": 465,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5ef0079c70c8116caffda3625911f9081655ec18539300844bd301bd163e59e9"
+      },
+      "size_bytes": 506,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "0f5a2c24ab7eb1d69da8f4cdc03ed36b2d858cc7addf1f8648011cc945f55d0a"
+      },
+      "size_bytes": 624,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "7d966e9faac979b24dd1b51b5bab4a2f1cebdede4dbbf4e8cc9b2f3663bb9333"
+      },
+      "size_bytes": 2631,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "license-LicenseRef-Samba-Microsoft-AD-Schema": {
+      "artifact_id": "license-LicenseRef-Samba-Microsoft-AD-Schema",
+      "role": "documentation",
+      "media_type": "text/plain",
+      "uri": "raes-environment-kit:/licenses/LicenseRef-Samba-Microsoft-AD-Schema.txt",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "31b699d43475aed560969c6e69d869f7a926f81a7eca652b4bf771a058d63316"
+      },
+      "size_bytes": 69367,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c91981788b4e3c452fd5702cbed7f2a6eb6a1936a898d1c6621c524da6ed7dbe"
+      },
+      "size_bytes": 2880,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "f27957304ecd597c41e3e9f8f7b026baf9c603a3025c0eddf07fdc922553be0d"
+      },
+      "size_bytes": 235,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.smb-file-service@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:004bad7a641aa93b9acb650c6983801d7ad10ee5ae8ac6d3d31e1ad4bad33b3a"
+}

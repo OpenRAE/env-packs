@@ -80,13 +80,7 @@ class TransportUnavailable(DistributionError):
     """A selected transport (registry, signer) is not available in this context."""
 
 
-@dataclasses.dataclass(frozen=True)
-class ArchiveLimits(object):
-    """Bounds for safe archive ingestion (defense against resource exhaustion)."""
-
-    max_members: int = 8192
-    max_member_bytes: int = 256 * 1024 * 1024
-    max_total_bytes: int = 1024 * 1024 * 1024
+ArchiveLimits = _pack_fs.ArchiveLimits
 
 
 @dataclasses.dataclass(frozen=True)
@@ -280,59 +274,21 @@ def _ensure_within(root: str, candidate: str) -> str:
     return candidate_real
 
 
-def _reject_unsafe_member(member: tarfile.TarInfo) -> bool:
-    """Reject link/special/unknown members; return ``True`` for a directory to skip."""
-
-    if member.issym() or member.islnk():
-        raise DistributionError("archive contains a link member")
-    if member.ischr() or member.isblk() or member.isfifo() or member.isdev():
-        raise DistributionError("archive contains a special-file member")
-    if member.isdir():
-        return True
-    if not member.isfile():
-        raise DistributionError("archive contains an unsupported member type")
-    return False
-
-
 def _stage_one_member(
     tar: tarfile.TarFile,
     member: tarfile.TarInfo,
     staging: Path,
-    seen: set[str],
-    active: ArchiveLimits,
-    running_total: int,
-) -> int:
-    """Validate one archive member against the limits and extract it safely.
-
-    Absolute or escaping paths, symlinks, hardlinks, special files, duplicate
-    normalized names, oversized members, and an excessive expanded total all fail
-    closed. Returns the running expanded-byte total including this member.
-    """
-
-    if _reject_unsafe_member(member):
-        return running_total
-    try:
-        rel = _pack_fs.normalize_relpath(member.name, error_type=DistributionError)
-    except DistributionError:
-        raise DistributionError("archive member name is unsafe")
-    if rel in seen:
-        raise DistributionError("archive contains a duplicate member")
-    seen.add(rel)
-    if member.size > active.max_member_bytes:
-        raise DistributionError("archive member exceeds the size limit")
-    running_total += member.size
-    if running_total > active.max_total_bytes:
-        raise DistributionError("archive expands beyond the total-size limit")
+) -> None:
+    """Extract one regular member admitted by the shared archive boundary."""
     source = tar.extractfile(member)
     if source is None:
         raise DistributionError("archive member could not be read")
     root = str(staging)
     # The sanitized realpath returned here is what reaches the write sink.
-    target = _ensure_within(root, os.path.join(root, rel))
+    target = _ensure_within(root, os.path.join(root, member.name))
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
         shutil.copyfileobj(source, out, length=65536)
-    return running_total
 
 
 def stage_pack_archive(
@@ -353,15 +309,9 @@ def stage_pack_archive(
 
     active = limits or ArchiveLimits()
     staging = Path(staging_dir)
-    seen: set[str] = set()
-    count = 0
-    total = 0
     with tarfile.open(archive_path, "r:*") as tar:
-        for member in tar:
-            count += 1
-            if count > active.max_members:
-                raise DistributionError("archive exceeds the member-count limit")
-            total = _stage_one_member(tar, member, staging, seen, active, total)
+        for member in _pack_fs.archive_members(tar, limits=active, error_type=DistributionError):
+            _stage_one_member(tar, member, staging)
 
 
 def _stage_tree(src: str, staging: str) -> None:

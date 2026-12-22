@@ -57,6 +57,7 @@ updates:
       - dependency-name: "raes"
       - dependency-name: "mcp"
       - dependency-name: "jsonschema"
+      - dependency-name: "packaging"
       - dependency-name: "anyio"
       # z3-solver is pinned by a governed contract upstream: the
       # raes-z3-finite-domain/v1 profile fixes package_version 4.16.0.0 /
@@ -97,6 +98,7 @@ updates:
       - dependency-name: "raes"
       - dependency-name: "mcp"
       - dependency-name: "jsonschema"
+      - dependency-name: "packaging"
       - dependency-name: "anyio"
     ignore:
       # RAES reset its version numbers. Exclude releases from the old sequence.

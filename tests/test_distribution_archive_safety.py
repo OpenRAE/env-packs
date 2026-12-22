@@ -43,6 +43,25 @@ class ArchiveSafetyTests(unittest.TestCase):
         dist.stage_pack_archive(archive, self.staging)
         self.assertTrue(os.path.isfile(os.path.join(self.staging, "pack.yaml")))
 
+    def test_base_archive_directory_and_case_acceptance(self) -> None:
+        for directories, names in (((".",), ("file",)),
+                                   (("dir", "dir"), ("dir/file",)),
+                                   ((), ("File", "file"))):
+            with self.subTest(directories=directories, names=names):
+                archive = os.path.join(self.tmp.name, "compatible.tar.gz")
+                members = []
+                for name in directories:
+                    info = tarfile.TarInfo(name)
+                    info.type = tarfile.DIRTYPE
+                    members.append((info, None))
+                members.extend((tarfile.TarInfo(name), name.encode()) for name in names)
+                _tar(members, archive)
+                with tempfile.TemporaryDirectory(dir=self.tmp.name) as staging:
+                    dist.stage_pack_archive(archive, staging)
+                    for name in names:
+                        with open(os.path.join(staging, name), "rb") as handle:
+                            self.assertEqual(handle.read(), name.encode())
+
     def test_deterministic_export(self) -> None:
         a = os.path.join(self.tmp.name, "a.tgz")
         b = os.path.join(self.tmp.name, "b.tgz")

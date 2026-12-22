@@ -34,6 +34,8 @@ for ``tomllib``).
 from __future__ import annotations
 
 import argparse
+import hashlib
+from pathlib import Path
 import json
 import re
 import subprocess
@@ -53,6 +55,7 @@ _NULL_SHA = "0" * 40
 
 #: The tag prefix Release Please emits (``include-v-in-tag`` defaults true).
 _TAG_PREFIX = "v"
+_TARGET_PREDICATE = "https://github.com/OpenRAE/env-packs/attestations/release-target/v1"
 
 #: The label Release Please puts on its own release PRs. Its presence on the
 #: merged PR is the authenticated signal that this push is the admin-gated
@@ -279,6 +282,103 @@ def _emit_outputs(github_output: str | None, lines: Sequence[str]) -> None:
             handle.write(line + "\n")
 
 
+def release_files(directory: Path, version: str, packs_root: Path = Path("packs")) -> dict[str, str]:
+    """Hash the complete, flat release payload; reject links and foreign files."""
+    if not is_stable_semver(version) or directory.is_symlink() or not directory.is_dir():
+        raise GateError("invalid release payload")
+    if packs_root.is_symlink() or not packs_root.is_dir():
+        raise GateError("invalid release packs directory")
+    packs = list(packs_root.iterdir())
+    if not packs or any(
+        path.is_symlink() or not path.is_dir()
+        or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", path.name)
+        or not (path / "pack.yaml").is_file()
+        for path in packs
+    ):
+        raise GateError("invalid release pack")
+    expected = {
+        f"raes_env_packs-{version}-py3-none-any.whl",
+        f"raes_env_packs-{version}.tar.gz",
+        "raes-env-packs.cdx.json",
+        *{f"{pack.name}-{version}.cdx.json" for pack in packs},
+    }
+    paths = list(directory.iterdir())
+    if {path.name for path in paths} != expected:
+        raise GateError("release file set mismatch")
+    if any(path.is_symlink() or not path.is_file() for path in paths):
+        raise GateError("release payload must contain regular files only")
+    digests = {}
+    for path in sorted(paths):
+        with path.open("rb") as handle:
+            digests[path.name] = hashlib.file_digest(handle, "sha256").hexdigest()
+    return digests
+
+
+def _cmd_files(args: argparse.Namespace) -> int:
+    actual = release_files(Path(args.directory), args.version, args.packs_root)
+    if args.operation == "verify":
+        try:
+            expected = json.loads(args.manifest)
+        except (ValueError, TypeError) as exc:
+            raise GateError("invalid release digest list") from exc
+        if actual != expected:
+            raise GateError("release SHA-256 mismatch")
+    else:
+        _emit_outputs(args.github_output, ["sha256=" + json.dumps(actual, sort_keys=True, separators=(",", ":"))])
+    return 0
+
+
+def _cmd_verify_assets(args: argparse.Namespace) -> int:
+    if not _SHA_RE.fullmatch(args.target):
+        raise GateError("invalid release target")
+    for name in release_files(Path(args.directory), args.version, args.packs_root):
+        command = [
+            "gh", "attestation", "verify", str(Path(args.directory) / name),
+            "--repo", "OpenRAE/env-packs",
+            "--cert-identity", "https://github.com/OpenRAE/env-packs/.github/workflows/release-please.yml@refs/heads/main",
+            "--cert-oidc-issuer", "https://token.actions.githubusercontent.com",
+            "--source-ref", "refs/heads/main",
+            "--deny-self-hosted-runners",
+        ]
+        if subprocess.run(command, check=False).returncode:
+            raise GateError("release asset attestation verification failed")
+        result = subprocess.run(
+            [*command, "--predicate-type", _TARGET_PREDICATE, "--format", "json"],
+            check=False, capture_output=True, text=True,
+        )
+        if result.returncode:
+            raise GateError("release target attestation verification failed")
+        verified = json.loads(result.stdout)
+        expected = {"target": args.target, "version": args.version}
+        if not isinstance(verified, list) or not any(
+            item.get("verificationResult", {}).get("statement", {}).get("predicate") == expected
+            for item in verified if isinstance(item, dict)
+        ):
+            raise GateError("release target attestation mismatch")
+    return 0
+
+
+def _cmd_target_predicate(args: argparse.Namespace) -> int:
+    if not _SHA_RE.fullmatch(args.target) or not is_stable_semver(args.version):
+        raise GateError("invalid release target")
+    Path(args.output).write_text(
+        json.dumps({"target": args.target, "version": args.version}) + "\n",
+        encoding="utf-8",
+    )
+    return 0
+
+
+def _cmd_release_state(args: argparse.Namespace) -> int:
+    data = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
+    if (not _SHA_RE.fullmatch(args.target) or not is_stable_semver(args.version)
+            or data.get("tagName") != expected_tag(args.version)
+            or data.get("targetCommitish") != args.target
+            or not isinstance(data.get("isDraft"), bool)):
+        raise GateError("release identity mismatch")
+    print("draft" if data["isDraft"] else "public")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Release-tag signing gate.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -299,10 +399,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     notes.add_argument("--output", required=True, help="path to write the notes file")
     notes.set_defaults(func=_cmd_notes)
 
+    files = sub.add_parser("files", help="seal or verify the exact checked release files")
+    files.add_argument("operation", choices=("seal", "verify"))
+    files.add_argument("--directory", required=True)
+    files.add_argument("--version", required=True)
+    files.add_argument("--packs-root", type=Path, default=Path("packs"))
+    files.add_argument("--manifest")
+    files.add_argument("--github-output")
+    files.set_defaults(func=_cmd_files)
+
+    assets = sub.add_parser("verify-assets", help="verify recovered public assets")
+    assets.add_argument("--directory", required=True)
+    assets.add_argument("--version", required=True)
+    assets.add_argument("--target", required=True)
+    assets.add_argument("--packs-root", type=Path, default=Path("packs"))
+    assets.set_defaults(func=_cmd_verify_assets)
+
+    predicate = sub.add_parser("target-predicate", help="bind checked files to the authorized release target")
+    predicate.add_argument("--target", required=True)
+    predicate.add_argument("--version", required=True)
+    predicate.add_argument("--output", required=True)
+    predicate.set_defaults(func=_cmd_target_predicate)
+
+    state = sub.add_parser("release-state", help="validate Release ownership before recovery")
+    state.add_argument("--metadata", required=True)
+    state.add_argument("--version", required=True)
+    state.add_argument("--target", required=True)
+    state.set_defaults(func=_cmd_release_state)
+
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except GateError as exc:
+    except (GateError, OSError, ValueError, TypeError) as exc:
         print(f"release-tag-gate: {exc}", file=sys.stderr)
         return 1
 

@@ -19,12 +19,13 @@ from pathlib import Path
 from raes_env_packs.digest import validate_pack_content_manifest
 
 _REPO = Path(__file__).resolve().parents[1]
-_VERSION = "1.0.0"
+_VERSIONS = {"infrastructure.windows-active-directory-domain-controller": "1.2.0"}
+_DEFAULT_VERSION = "1.3.0"
 _KITS = (
     ("infrastructure.windows-active-directory-domain-controller", "directory"),
     ("infrastructure.browser-workstation", "workstation"),
     ("infrastructure.authoritative-dns-service", "dns"),
-    ("infrastructure.application-api-service", "application"),
+    ("infrastructure.static-web-service", "application"),
     ("infrastructure.postgresql-database", "database"),
 )
 
@@ -130,7 +131,7 @@ def _walk(result: Result, catalog: Path, revision: str, workspace: Path) -> None
     listed = _kit(["list", *_source(catalog, revision), "--json"])
     result.command("catalog listed", listed)
     entries = _json(listed)
-    result.check("all releases are discoverable", isinstance(entries, list) and len(entries) == 134)
+    result.check("all releases are discoverable", isinstance(entries, list) and len(entries) == 176)
     searched = _kit(["search", *_source(catalog, revision), "domain controller", "--json"])
     result.command("catalog searched", searched)
     result.check("search returns identity infrastructure", bool(_json(searched)))
@@ -139,7 +140,7 @@ def _walk(result: Result, catalog: Path, revision: str, workspace: Path) -> None
             "inspect",
             *_source(catalog, revision),
             _KITS[0][0],
-            _VERSION,
+            _VERSIONS.get(_KITS[0][0], _DEFAULT_VERSION),
             "--json",
         ]
     )
@@ -161,7 +162,7 @@ def _walk(result: Result, catalog: Path, revision: str, workspace: Path) -> None
             str(pack),
             *_source(catalog, revision),
             first_id,
-            _VERSION,
+            _VERSIONS.get(first_id, _DEFAULT_VERSION),
             "--namespace",
             first_namespace,
             "--target-sdl",
@@ -183,7 +184,7 @@ def _walk(result: Result, catalog: Path, revision: str, workspace: Path) -> None
                 str(pack),
                 *_source(catalog, revision),
                 kit_id,
-                _VERSION,
+                _VERSIONS.get(kit_id, _DEFAULT_VERSION),
                 "--namespace",
                 namespace,
                 "--target-sdl",
@@ -212,8 +213,8 @@ def _walk(result: Result, catalog: Path, revision: str, workspace: Path) -> None
             "update",
             str(pack),
             *_source(catalog, revision),
-            "infrastructure.application-api-service",
-            _VERSION,
+            "infrastructure.static-web-service",
+            _DEFAULT_VERSION,
             "application",
             "--parameters",
             "-",
@@ -229,7 +230,7 @@ def _walk(result: Result, catalog: Path, revision: str, workspace: Path) -> None
             str(pack),
             *_source(catalog, revision),
             "infrastructure.reverse-proxy-api-gateway",
-            _VERSION,
+            _DEFAULT_VERSION,
             "application",
             "--namespace",
             "gateway",

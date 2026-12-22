@@ -26,7 +26,11 @@ raes-pack-release check --all          # pack release gate
 raes-pack-validate --packs-root packs  # hosted first-party packs
 raes-pack-release check --packs-root packs
 python -m compileall src tests         # byte-compile
+python tools/check_licenses.py content # first-party component licenses
 ```
+
+For the built-distribution license check and wheel evidence, use the
+[CI license instructions](docs/development/ci.md#license-checks).
 
 ## Stay inside the boundary
 

@@ -1,0 +1,113 @@
+{
+  "schema_version": "associated-artifact-manifest/v1",
+  "manifest_id": "infrastructure.firewall-nat-associated-artifacts",
+  "manifest_version": "1.3.0",
+  "canonicalization_profile": "associated-artifact-set/v1",
+  "scope": "scenario",
+  "parent_ref": {
+    "ref_kind": "scenario-snapshot",
+    "ref_id": "firewall-nat",
+    "ref_version": null,
+    "ref_digest": "sha256:dcfaf520ee970ef570835e3257e833b14092d8144bab788612a7e400d6dd193c",
+    "ref_path": null
+  },
+  "artifacts": {
+    "readme": {
+      "artifact_id": "readme",
+      "role": "documentation",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/README.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "ae01ef51a69f2783c01f6632525509183fa04ea9b8d52fdda96e88a7aedeeacb"
+      },
+      "size_bytes": 808,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.firewall-nat@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "integration-material": {
+      "artifact_id": "integration-material",
+      "role": "operator-guide",
+      "media_type": "text/markdown",
+      "uri": "raes-environment-kit:/assets/integration.md",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "0313806f040fdef775325d8df7b226bd2e8e1e9378056659d9649bc6afcb8da6"
+      },
+      "size_bytes": 481,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.firewall-nat@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "seed-profile": {
+      "artifact_id": "seed-profile",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/assets/seed.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "457e5d8588cc7b89a4be915dac26a547d12d258755bead4988c27d6012bfd8fb"
+      },
+      "size_bytes": 650,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.firewall-nat@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "kit-manifest": {
+      "artifact_id": "kit-manifest",
+      "role": "manifest",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/kit.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "6f2d07085765800f349e2456748506d4ab9f00eaa080464158b4487d96d56db1"
+      },
+      "size_bytes": 2323,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.firewall-nat@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "module": {
+      "artifact_id": "module",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/module.sdl.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c5bc36f88d02bd59ea01abf2d644689c3d534347c90025ee9c6f03345133e769"
+      },
+      "size_bytes": 2652,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.firewall-nat@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    },
+    "composition-tests": {
+      "artifact_id": "composition-tests",
+      "role": "configuration",
+      "media_type": "application/yaml",
+      "uri": "raes-environment-kit:/tests/composition.yaml",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a2d234a64f700281c0ec2fd4848045ba6e745151042a8edb73907a7d7064ef36"
+      },
+      "size_bytes": 243,
+      "created_at": "2026-12-22T00:00:00Z",
+      "source": "infrastructure.firewall-nat@1.3.0",
+      "satisfies_refs": [],
+      "sensitivity": "public",
+      "description": null
+    }
+  },
+  "set_digest": "sha256:9eecd5f0838aec8dd94ab700d1502a49137810682c518d8988f1b0efc045822b"
+}

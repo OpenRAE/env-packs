@@ -6,10 +6,10 @@ name: Release Please
 # from the Conventional Commit history, but it never creates the tag or GitHub
 # Release. Merging that PR to main is the release act; this workflow then detects
 # the Release Please-owned version transition, creates a keyless-Sigstore-signed
-# annotated tag, verifies it against the exact workflow identity, and only then
-# builds, attests (ADR 0015), generates the SBOM (ADR 0004), publishes to PyPI
-# via OIDC, and cuts the GitHub Release. No signing key is stored; nothing is
-# hand-run; feature PRs never edit CHANGELOG.md.
+# annotated tag after the read-only build and license checks. Publication
+# verifies the checked bytes, attests every file, creates the GitHub Release,
+# and publishes the same distributions to PyPI via OIDC (ADR 0050). No signing
+# key is stored; nothing is hand-run; feature PRs never edit CHANGELOG.md.
 #
 # The release PR is opened by GITHUB_TOKEN, so required CI checks don't auto-run
 # on it — admin-merge it (or give release-please a PAT so its checks run).
@@ -173,17 +173,16 @@ jobs:
             --merged-pr-labels-file pr-labels.txt \
             --github-output "${GITHUB_OUTPUT}"
 
-  publish:
-    name: Sign tag, build, attest, SBOM, and publish
+  build:
+    name: Build and check release licenses
     needs: [detect-release]
     if: needs.detect-release.outputs.release == 'true'
     runs-on: ubuntu-latest
-    environment: pypi
     permissions:
-      contents: write        # push the signed tag + create/attach the Release
-      id-token: write        # OIDC: gitsign signing identity + PyPI trusted publishing + attestation
-      attestations: write    # sign SLSA build provenance for the dist artifacts (ADR 0015)
-      pull-requests: write   # relabel the release PR autorelease: pending -> tagged
+      contents: read
+      attestations: read
+    outputs:
+      sha256: ${{ steps.files.outputs.sha256 }}
     env:
       TAG: ${{ needs.detect-release.outputs.tag }}
       VERSION: ${{ needs.detect-release.outputs.version }}
@@ -217,9 +216,25 @@ jobs:
           git show "${TARGET_SHA}:requirements/runtime.txt" > requirements/runtime.txt
           git show "${TARGET_SHA}:requirements/sbom.txt" > requirements/sbom.txt
 
+      - name: Require target license tooling and evidence
+        run: |
+          set -euo pipefail
+          test -f tools/check_licenses.py
+          test -f tools/distribution_sbom.py
+          test -f requirements/license-evidence.yaml
+
+      - name: Install hash-locked release tooling
+        run: |
+          set -euo pipefail
+          python -m pip install --require-hashes -r requirements/runtime.txt -r requirements/build.txt
+          python -m venv "${RUNNER_TEMP}/sbom-tools"
+          "${RUNNER_TEMP}/sbom-tools/bin/python" -m pip install --require-hashes -r requirements/sbom.txt
+          mkdir "${RUNNER_TEMP}/runtime-wheels"
+          python -m pip download --require-hashes --no-deps --only-binary :all: -r requirements/runtime.txt --dest "${RUNNER_TEMP}/runtime-wheels"
+
       # Source packs carry a placeholder version, so the release PR is complete
       # when Release Please opens it (ADR 0048). Write the release version and
-      # digests into the checkout before the tag is signed, so a failure here
+      # digests into the checkout before the build, so a failure here
       # publishes nothing. The tool runs in its own environment to keep the
       # editable package out of the SBOM environment.
       - name: Write the release version into every pack
@@ -231,6 +246,121 @@ jobs:
           "${tool_python}" -m pip install --require-hashes -r requirements/build.txt
           "${tool_python}" -m pip install --no-deps --no-build-isolation -e .
           "${tool_python}" tools/sync_pack_versions.py
+
+      - name: Recover attested public release files
+        id: recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
+            --jq '.[] | select(.tag_name == env.TAG) | {tagName: .tag_name, targetCommitish: .target_commitish, isDraft: .draft}' \
+            > "${RUNNER_TEMP}/release.json"
+          public=false
+          if [ -s "${RUNNER_TEMP}/release.json" ]; then
+            state="$(python tools/release_tag_gate.py release-state --metadata "${RUNNER_TEMP}/release.json" --version "${VERSION}" --target "${TARGET_SHA}")"
+            if [ "${state}" = public ]; then
+              gh release download "${TAG}" --dir release-files
+              python tools/release_tag_gate.py verify-assets --directory release-files --version "${VERSION}" --target "${TARGET_SHA}"
+              public=true
+            fi
+          fi
+          echo "public=${public}" >> "${GITHUB_OUTPUT}"
+
+      - name: Build sdist + wheel
+        if: steps.recovery.outputs.public != 'true'
+        run: python -m build --no-isolation --outdir release-files
+
+      # Check the packs in each built artifact, not the checkout, before
+      # anything is attested or published (ADR 0048).
+      - name: Check the built packs carry the release version
+        run: |
+          set -euo pipefail
+          tool_python="${RUNNER_TEMP}/pack-versions/bin/python"
+          wheel="${RUNNER_TEMP}/built-wheel"
+          sdist="${RUNNER_TEMP}/built-sdist"
+          mkdir "${wheel}" "${sdist}"
+          unzip -q release-files/*.whl -d "${wheel}"
+          tar -xzf release-files/*.tar.gz -C "${sdist}" --strip-components=1
+          mv "${wheel}/raes_env_packs/resources/packs" "${wheel}/packs"
+          cp pyproject.toml "${wheel}/pyproject.toml"
+          for root in "${wheel}" "${sdist}"; do
+            "${tool_python}" -c 'import pathlib, sys; from tools.sync_pack_versions import main; sys.exit(main(["--check"], pathlib.Path(sys.argv[1])))' "${root}"
+          done
+
+      - name: Install checked package
+        run: python -m pip install --no-deps release-files/*.whl
+
+      - name: Generate CycloneDX SBOM
+        if: steps.recovery.outputs.public != 'true'
+        run: |
+          set -euo pipefail
+          python tools/distribution_sbom.py --wheel release-files/*.whl --wheels "${RUNNER_TEMP}/runtime-wheels" --output release-files/raes-env-packs.cdx.json --tool "${RUNNER_TEMP}/sbom-tools/bin/cyclonedx-py"
+          for pack in packs/*; do
+            raes-pack-release build --pack "${pack}" --out "${RUNNER_TEMP}/pack-releases" --publish
+          done
+          find "${RUNNER_TEMP}/pack-releases" -name '*.cdx.json' -exec cp '{}' release-files/ \;
+
+      - name: Check content and distribution licenses
+        run: |
+          set -euo pipefail
+          python tools/check_licenses.py content
+          python tools/check_licenses.py distribution --wheel release-files/*.whl --sdist release-files/*.tar.gz --wheels "${RUNNER_TEMP}/runtime-wheels"
+
+      - name: Seal checked release files
+        id: files
+        run: python tools/release_tag_gate.py files seal --directory release-files --version "${VERSION}" --github-output "${GITHUB_OUTPUT}"
+
+      - name: Transfer checked release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-release-files
+          path: release-files/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Sign tag, attest, and publish checked files
+    needs: [detect-release, build]
+    if: needs.detect-release.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write        # push the signed tag + create/attach the Release
+      id-token: write        # OIDC: gitsign signing identity + PyPI trusted publishing + attestation
+      attestations: write    # sign SLSA build provenance for the dist artifacts (ADR 0015)
+      pull-requests: write   # relabel the release PR autorelease: pending -> tagged
+    env:
+      TAG: ${{ needs.detect-release.outputs.tag }}
+      VERSION: ${{ needs.detect-release.outputs.version }}
+      TARGET_SHA: ${{ needs.detect-release.outputs.target }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.detect-release.outputs.target }}
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Download checked release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-release-files
+          path: release-files
+
+      - name: Verify checked release files before tag mutation
+        env:
+          CHECKED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python tools/release_tag_gate.py files verify --directory release-files --version "${VERSION}" --manifest "${CHECKED_SHA256}"
+          mkdir dist
+          cp release-files/*.whl release-files/*.tar.gz dist/
 
       # ADR 0024: install the last patched pre-regression gitsign release
       # directly from its upstream release asset and verify the published
@@ -268,7 +398,7 @@ jobs:
 
       # Create ONE signed annotated tag at the exact release commit, verify its
       # signature AND signer identity, and only then push it. Verification runs
-      # before the tag is published and before any build/publish step, so an
+      # before the tag is published and before any publication step, so an
       # unverifiable tag is never pushed (ADR 0017). A rerun reuses an existing
       # remote tag only when it dereferences to this commit and passes the same
       # identity policy; any other existing tag fails closed. Tags are never
@@ -346,58 +476,6 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      - name: Build sdist + wheel
-        run: |
-          # Hash-locked build tooling for reproducible, tamper-resistant
-          # releases (#60, #142). --no-isolation is deliberate: the default
-          # isolated build would resolve and download the hatchling backend at
-          # build time, unpinned, defeating the lock. The backend is pinned in
-          # requirements/build.txt and installed above instead.
-          python -m pip install --require-hashes -r requirements/build.txt
-          python -m build --no-isolation --outdir dist
-
-      # Check the packs in each built artifact, not the checkout, before
-      # anything is attested or published (ADR 0048).
-      - name: Check the built packs carry the release version
-        run: |
-          set -euo pipefail
-          tool_python="${RUNNER_TEMP}/pack-versions/bin/python"
-          wheel="${RUNNER_TEMP}/built-wheel"
-          sdist="${RUNNER_TEMP}/built-sdist"
-          mkdir "${wheel}" "${sdist}"
-          unzip -q dist/*.whl -d "${wheel}"
-          tar -xzf dist/*.tar.gz -C "${sdist}" --strip-components=1
-          mv "${wheel}/raes_env_packs/resources/packs" "${wheel}/packs"
-          cp pyproject.toml "${wheel}/pyproject.toml"
-          for root in "${wheel}" "${sdist}"; do
-            "${tool_python}" -c 'import pathlib, sys; from tools.sync_pack_versions import main; sys.exit(main(["--check"], pathlib.Path(sys.argv[1])))' "${root}"
-          done
-
-      # ADR 0015: attest SLSA build provenance for the exact wheel + sdist just
-      # built, before any publication (PyPI, GitHub Release), so each artifact
-      # verifies with `gh attestation verify`. Release-blocking on failure.
-      - name: Attest build provenance for wheel + sdist
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: |
-            dist/*.whl
-            dist/*.tar.gz
-
-      - name: Generate CycloneDX SBOM
-        run: |
-          set -euo pipefail
-          # Hash-locked runtime closure + SBOM generator, then the just-built
-          # wheel with --no-deps (#60, #142). Same resulting environment as the
-          # previous single unpinned install, so the SBOM contents are unchanged.
-          python -m pip install --require-hashes \
-            -r requirements/runtime.txt -r requirements/sbom.txt
-          python -m pip install --no-deps dist/*.whl
-          mkdir -p sbom
-          distribution="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["name"])')"
-          cyclonedx-py environment \
-            --output-format JSON \
-            --output-file "sbom/${distribution}.cdx.json"
-
       # Release notes come from the Release Please-owned CHANGELOG.md section for
       # this version, passed to gh by file (never interpolated into a command).
       - name: Extract release notes
@@ -420,33 +498,56 @@ jobs:
             exit 1
           fi
 
-      # Idempotent: a rerun after a later publication failure must not abort here
-      # because the Release already exists. Reuse the existing Release for the
-      # already-verified tag, or create it from the signed tag when absent.
+      - name: Attest build provenance for wheel + sdist
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release-files/*.whl
+            release-files/*.tar.gz
+            release-files/*.cdx.json
+
+      - name: Bind checked files to the authorized release target
+        run: python tools/release_tag_gate.py target-predicate --target "${TARGET_SHA}" --version "${VERSION}" --output release-target.json
+
+      - name: Attest the authorized release target for every file
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release-files/*.whl
+            release-files/*.tar.gz
+            release-files/*.cdx.json
+          predicate-type: https://github.com/OpenRAE/env-packs/attestations/release-target/v1
+          predicate-path: release-target.json
+
       - name: Create the GitHub Release from the signed tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHECKED_SHA256: ${{ needs.build.outputs.sha256 }}
         run: |
           set -euo pipefail
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            echo "GitHub Release ${TAG} already exists; reusing it (rerun-safe)."
-          else
-            gh release create "${TAG}" \
-              --verify-tag \
-              --title "${TAG}" \
-              --notes-file release-notes.md
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
+            --jq '.[] | select(.tag_name == env.TAG) | {tagName: .tag_name, targetCommitish: .target_commitish, isDraft: .draft}' \
+            > "${RUNNER_TEMP}/release.json"
+          if [ -s "${RUNNER_TEMP}/release.json" ]; then
+            gh release view "${TAG}" --json tagName,targetCommitish,isDraft > "${RUNNER_TEMP}/release.json"
+            state="$(python tools/release_tag_gate.py release-state --metadata "${RUNNER_TEMP}/release.json" --version "${VERSION}" --target "${TARGET_SHA}")"
+            if [ "${state}" = public ]; then
+              gh release download "${TAG}" --dir "${RUNNER_TEMP}/public-release"
+              python tools/release_tag_gate.py verify-assets --directory "${RUNNER_TEMP}/public-release" --version "${VERSION}" --target "${TARGET_SHA}"
+              python tools/release_tag_gate.py files verify --directory "${RUNNER_TEMP}/public-release" --version "${VERSION}" --manifest "${CHECKED_SHA256}"
+              exit 0
+            fi
+            gh release delete "${TAG}" --yes
           fi
+          gh release create "${TAG}" release-files/* \
+            --verify-tag --target "${TARGET_SHA}" \
+            --title "${TAG}" --notes-file release-notes.md
 
       - name: Publish to PyPI (OIDC trusted publishing)
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
           skip-existing: true
-
-      - name: Attach dist + SBOM to the GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${TAG}" dist/* sbom/*.cdx.json --clobber
 
       # Complete Release Please's state machine only after every publication
       # destination succeeds. Until then the pending label deliberately keeps
