@@ -11,6 +11,29 @@ this file at release-prep. See [`changelog.d/README.md`](changelog.d/README.md).
 
 <!-- towncrier release notes start -->
 
+## [8.0.0](https://github.com/OpenRAE/env-packs/compare/v7.3.0...v8.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* declare component licenses and remove the application-api-service kit
+
+### Features
+
+* declare component licenses and remove the application-api-service kit ([721e304](https://github.com/OpenRAE/env-packs/commit/721e304895f741f7f3ba6423f6937407385980d0))
+
+
+### Bug Fixes
+
+* apply the same SBOM size limits at publication and verification ([d5d60df](https://github.com/OpenRAE/env-packs/commit/d5d60df521ae25367318592d3fc84d60cdb2e564))
+* **deps:** accept raes 0.15.0 and later after the version reset ([#712](https://github.com/OpenRAE/env-packs/issues/712)) ([c26f559](https://github.com/OpenRAE/env-packs/commit/c26f5591286704cd934639625e738693d36056e8))
+* **deps:** bump anyio from 4.15.1 to 4.16.0 ([#671](https://github.com/OpenRAE/env-packs/issues/671)) ([1a94a0d](https://github.com/OpenRAE/env-packs/commit/1a94a0d21ca78f48b1eaa7e8d60ddab6caf8a37a))
+* **deps:** upgrade semver and filelock, and configure model routing ([#711](https://github.com/OpenRAE/env-packs/issues/711)) ([f3a99b2](https://github.com/OpenRAE/env-packs/commit/f3a99b273efc5ad83b173380951b559a007a1f67))
+* **deps:** upgrade soupsieve and opentelemetry-api ([#689](https://github.com/OpenRAE/env-packs/issues/689)) ([46c925d](https://github.com/OpenRAE/env-packs/commit/46c925d7e209582676a9215eecb5b3fb66c21278))
+* sync pack versions to 7.3.1 ([751181e](https://github.com/OpenRAE/env-packs/commit/751181e8d377528d5b5fc3280ab36aaf09569162))
+* sync pack versions to 7.3.1 ([141a810](https://github.com/OpenRAE/env-packs/commit/141a810ba95db75b884418eea3b50fd836182e85))
+* write pack versions at package build ([#720](https://github.com/OpenRAE/env-packs/issues/720)) ([32a0cbc](https://github.com/OpenRAE/env-packs/commit/32a0cbccec716a7571253c78f60df05fb4b22f71))
+
 ## [7.3.0](https://github.com/OpenRAE/env-packs/compare/v7.2.4...v7.3.0) (2026-11-07)
 
 
