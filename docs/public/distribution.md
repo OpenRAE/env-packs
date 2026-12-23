@@ -272,6 +272,6 @@ never deleted or overlaid first. It writes a receipt beside the pack with the re
 An update can show changes, and a rollback can identify the prior release.
 
 `lock` surfaces the reproducible subject and module-lock digests a consumer pins
-against; `update` shows the version, dependency, SBOM-scope, and compatibility
+against; `update` shows the subject and SBOM digest
 changes before applying them. Every command returns stable human or `--json`
 output for Hub and MCP delegation.
