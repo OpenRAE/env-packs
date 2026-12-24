@@ -11,6 +11,16 @@ this file at release-prep. See [`changelog.d/README.md`](changelog.d/README.md).
 
 <!-- towncrier release notes start -->
 
+## [8.0.1](https://github.com/OpenRAE/env-packs/compare/v8.0.0...v8.0.1) (2026-12-24)
+
+
+### Documentation
+
+* correct the changes that an update plan shows ([f2effc6](https://github.com/OpenRAE/env-packs/commit/f2effc6895b1cd25c7a076c81d406042e40ef1a0))
+* correct the changes that an update plan shows ([a9bbed8](https://github.com/OpenRAE/env-packs/commit/a9bbed8614502e8f9d15bc85d65614f69263457d))
+* explain signature verification before the install example ([acb64a2](https://github.com/OpenRAE/env-packs/commit/acb64a2b9ff31e9a0faf44935af43846f810181f))
+* explain signature verification before the install example ([776d60a](https://github.com/OpenRAE/env-packs/commit/776d60a7d5d84cb45dac83cbb85ff89384b94775))
+
 ## [8.0.0](https://github.com/OpenRAE/env-packs/compare/v7.3.0...v8.0.0) (2026-12-22)
 
 
